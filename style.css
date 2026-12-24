@@ -193,7 +193,7 @@ legend { color: var(--muted); font-size: .85rem; font-weight: 700; padding: 0 6p
 .footer-contact-card .footer-caption { color: #b9c9df; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .footer-contact-card h2 { font-size: 1.65rem; margin: 7px 0; }
 .footer-contact-card p { color: #d2d7e0; }
-.footer-contact-card .footer-note { margin-top: 14px; padding-top: 12px; border-top: 1px solid #42454e; }
+.footer-contact-card .footer-note { margin-top: 14px; padding-top: 0; border-top: 0; }
 .site-footer .admin-link { color: #c1c7d1; }
 .site-footer :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
@@ -244,3 +244,8 @@ legend { color: var(--muted); font-size: .85rem; font-weight: 700; padding: 0 6p
 @media (max-width: 380px) {
   .shop-page .featured-grid { grid-template-columns: 1fr; }
 }
+
+/* Mantener el pie al final de la ventana cuando hay poco contenido. */
+body.shop-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.shop-page main { flex: 1 0 auto; }
+.shop-page .site-footer { margin-top: auto; flex-shrink: 0; }
