@@ -63,7 +63,7 @@
     const label = node("label", "", "Talla");
     const select = node("select");
     select.append(option("", "Selecciona talla"));
-    p.tallas.forEach(t => select.append(option(t, t)));
+    p.tallas.filter(t => App.tallas.includes(t)).forEach(t => select.append(option(t, t)));
     label.append(select);
     const error = node("p", "error");
     error.setAttribute("role", "alert");

@@ -55,7 +55,7 @@
         <label class="search-field">Buscar<input id="buscar" type="search" placeholder="Nombre del producto" maxlength="100"></label>
         <label>Categoría<select id="f-categoria"><option value="">Todas</option></select></label>
         <label>Marca<select id="f-marca"><option value="">Todas</option></select></label>
-        <label>Talla<select id="f-talla"><option value="">Todas</option></select></label>
+        <label>Talla europea<select id="f-talla"><option value="">Todas</option></select></label>
         <label>Precio<select id="f-orden"><option value="recientes">Más recientes</option><option value="asc">Menor a mayor</option><option value="desc">Mayor a menor</option></select></label>
       </div>
       <p id="estado-catalogo" class="empty" role="status">Cargando catálogo…</p>
@@ -70,15 +70,25 @@
   </main>
   <footer id="contacto" class="site-footer">
     <div class="wrap footer-inner">
-      <a class="brand" href="./index.html"><img class="brand-logo" src="./assets/logo.png" alt=""><span class="brand-name"><strong>JC</strong> El Búnker<span>de las Zapatillas</span></span></a>
-      <div><h2>Contacto</h2><p id="direccion">Arequipa, Perú</p><p id="horario"></p></div>
-      <div class="socials">
-        <a id="tiktok" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a class="brand footer-brand" href="./index.html"><img class="brand-logo" src="./assets/logo.png" alt=""><span>JC El Búnker de las Zapatillas</span></a>
+      <a class="footer-whatsapp" href="https://wa.me/51922199069" target="_blank" rel="noopener noreferrer">WhatsApp · +51 922 199 069</a>
+      <nav class="footer-socials" aria-label="Redes sociales">
         <a id="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
-        <a class="admin-link" href="./admin.html">Admin</a>
+        <a id="tiktok" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a href="https://wa.me/51922199069" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </nav>
+      <div class="footer-contact-card">
+        <p class="footer-caption">Contacto de la tienda</p>
+        <h2 id="direccion">Arequipa, Perú</h2>
+        <p id="horario"></p>
+        <p class="footer-note">La venta y el pago se coordinan por WhatsApp. Confirma el precio y la disponibilidad con el vendedor.</p>
       </div>
+      <a class="admin-link" href="./admin.html">Administración</a>
     </div>
   </footer>
+  <a class="whatsapp-float" href="https://wa.me/51922199069" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3Z" fill="currentColor"/></svg>
+  </a>
   <dialog id="detalle" class="detail-dialog" aria-labelledby="detalle-titulo">
     <button type="button" class="close" data-close="detalle" aria-label="Cerrar producto">×</button>
     <div id="detalle-contenido"></div>

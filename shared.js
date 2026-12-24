@@ -1,7 +1,6 @@
 "use strict";
 const App = (() => {
-  const tallas = [...Array.from({length: 10}, (_, i) => "EUR " + (36 + i)),
-    ...Array.from({length: 7}, (_, i) => "US " + (6 + i))];
+  const tallas = Array.from({length: 10}, (_, i) => "EUR " + (36 + i));
   const estados = ["Disponible", "Nuevo", "Oferta", "Consultar por WhatsApp", "Agotado"];
   const imagePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](jpg|png|webp)$/;
   const $ = id => document.getElementById(id);

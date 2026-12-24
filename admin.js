@@ -265,7 +265,7 @@
         typeof p.precio !== "number" || !Number.isFinite(p.precio) || p.precio <= 0 || p.precio > 9999999999 ||
         (p.precio_oferta != null && (typeof p.precio_oferta !== "number" || !Number.isFinite(p.precio_oferta) ||
           p.precio_oferta <= 0 || p.precio_oferta >= p.precio)) ||
-        !Array.isArray(p.tallas) || !p.tallas.length || p.tallas.length > 17 ||
+        !Array.isArray(p.tallas) || !p.tallas.length || p.tallas.length > tallas.length ||
         !p.tallas.every(t => tallas.includes(t)) || !estados.includes(p.estado) ||
         (p.estado === "Oferta" && p.precio_oferta == null) ||
         typeof p.descripcion !== "string" || p.descripcion.length > 1000 ||
