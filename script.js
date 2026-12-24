@@ -63,24 +63,51 @@
     const label = node("label", "", "Talla");
     const select = node("select");
     select.append(option("", "Selecciona talla"));
-    p.tallas.filter(t => App.tallas.includes(t)).forEach(t => select.append(option(t, t)));
+    App.tallas.forEach(t => select.append(option(t, p.tallas.includes(t) ? t : t + " · Sin stock")));
     label.append(select);
     const error = node("p", "error");
-    error.setAttribute("role", "alert");
-    const add = open => {
+    error.setAttribute("role", "status");
+    let agregar, pedir, verificando = false;
+    const actualizarTalla = () => {
+      const sinStock = Boolean(select.value && !p.tallas.includes(select.value));
+      error.textContent = sinStock ? "No hay disponibilidad para la talla " + select.value + ". Elige otra talla." : "";
+      if (agregar) agregar.disabled = verificando || sinStock;
+      if (pedir) pedir.disabled = verificando || sinStock;
+    };
+    select.addEventListener("change", actualizarTalla);
+    const add = async open => {
       if (!select.value) { error.textContent = "Selecciona una talla."; select.focus(); return; }
-      const key = p.id + ":" + select.value;
-      const item = cart.get(key);
-      if (item) item.cantidad = Math.min(20, item.cantidad + 1);
-      else cart.set(key, {producto: p, talla: select.value, cantidad: 1});
-      actualizarCarrito();
-      $("detalle").close();
-      if (open) $("carrito").showModal();
-      else $("abrir-carrito").focus();
+      if (!p.tallas.includes(select.value)) { actualizarTalla(); return; }
+      if (verificando) return;
+      const talla = select.value;
+      verificando = true; actualizarTalla();
+      try {
+        const actual = fail(await db.from("productos").select("id,nombre,tallas,estado,precio,precio_oferta")
+          .eq("id", p.id).maybeSingle());
+        if (!actual || !disponible(actual) || !actual.tallas.includes(talla)) {
+          error.textContent = "Ya no hay disponibilidad para esta talla. Elige otra o consulta por WhatsApp.";
+          return;
+        }
+        const key = p.id + ":" + talla;
+        const item = cart.get(key);
+        if (item) item.cantidad = Math.min(20, item.cantidad + 1);
+        else cart.set(key, {producto: {...p, ...actual}, talla, cantidad: 1});
+        actualizarCarrito();
+        $("detalle").close();
+        if (open) $("carrito").showModal();
+        else $("abrir-carrito").focus();
+      } catch {
+        error.textContent = "No se pudo comprobar la disponibilidad. Intenta nuevamente.";
+      } finally {
+        verificando = false;
+        if (agregar) agregar.disabled = !p.tallas.includes(select.value) && Boolean(select.value);
+        if (pedir) pedir.disabled = !p.tallas.includes(select.value) && Boolean(select.value);
+      }
     };
     if (disponible(p)) {
-      info.append(label, button("Agregar a mi pedido", () => add(false), "button primary full"),
-        button("Pedir por WhatsApp", () => add(true), "button secondary full"), error);
+      agregar = button("Agregar a mi pedido", () => add(false), "button primary full");
+      pedir = button("Pedir por WhatsApp", () => add(true), "button secondary full");
+      info.append(label, agregar, pedir, error);
     } else if (p.estado === "Consultar por WhatsApp") {
       const a = node("a", "button primary full", "Consultar por WhatsApp");
       a.href = whatsapp("Hola, quisiera consultar por " + p.nombre + ".");
