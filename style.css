@@ -249,3 +249,15 @@ legend { color: var(--muted); font-size: .85rem; font-weight: 700; padding: 0 6p
 body.shop-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 .shop-page main { flex: 1 0 auto; }
 .shop-page .site-footer { margin-top: auto; flex-shrink: 0; }
+
+/* Fotografía de portada */
+.shop-page .hero { background: #fff; }
+.shop-page .hero-terrex { overflow: visible; background: #fff; }
+.hero-terrex img { display: block; width: min(92%, 500px); height: auto; max-height: none; object-fit: contain; mix-blend-mode: normal; animation: flotar-terrex 5s ease-in-out infinite; }
+@keyframes flotar-terrex {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-terrex img { animation: none; }
+}

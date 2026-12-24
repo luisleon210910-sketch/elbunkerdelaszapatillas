@@ -207,30 +207,6 @@
     $("estado-destacados").hidden = productos.length > 0;
     $("estado-destacados").textContent = "Próximamente nuevos productos";
     productos.forEach(p => destacados.append(tarjeta(p)));
-    if (!productos.length) return;
-    const principal = productos[0];
-    const url = imageUrl(db, principal.imagen_path);
-    if (!url) return;
-    const fotoPrincipal = $("hero-foto");
-    fotoPrincipal.alt = principal.nombre;
-    fotoPrincipal.addEventListener("error", () => {
-      fotoPrincipal.hidden = true;
-      document.querySelector(".hero-art").classList.remove("has-product");
-      $("hero-catalogo").hidden = false;
-      $("hero-ver-producto").hidden = true;
-      $("slogan").textContent = TIENDA.slogan;
-      $("hero-descripcion").textContent = TIENDA.descripcion;
-      $("hero-etiqueta").textContent = "JC · Colección de zapatillas";
-    }, {once: true});
-    fotoPrincipal.src = url;
-    fotoPrincipal.hidden = false;
-    document.querySelector(".hero-art").classList.add("has-product");
-    $("hero-etiqueta").textContent = "Selección destacada";
-    $("slogan").textContent = principal.nombre;
-    $("hero-descripcion").textContent = money(price(principal)) + " · Consulta disponibilidad en la tienda.";
-    $("hero-catalogo").hidden = true;
-    $("hero-ver-producto").hidden = false;
-    $("hero-ver-producto").addEventListener("click", () => detalle(principal));
   }
   async function iniciar() {
     if (!db) {
