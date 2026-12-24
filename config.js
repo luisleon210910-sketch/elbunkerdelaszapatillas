@@ -1,6 +1,6 @@
 // Solo la URL y la clave pública (anon o publishable). Nunca service_role.
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://kiczzbpjpujxrwervdcs.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_78Ky56AeclcWHpj9Jzp4WQ_ZVVq9EXn";
 
 const TIENDA = Object.freeze({
   whatsapp: "51922199069",
