@@ -1,16 +1,207 @@
-function crearEnlacePedidoWhatsApp(numero, mensaje) {
-  if (typeof numero !== "string" || !/^[1-9][0-9]{7,14}$/.test(numero)) {
-    throw new Error("El número debe incluir el prefijo internacional y solo dígitos.");
-  }
-  if (typeof mensaje !== "string" || !mensaje.trim()) {
-    throw new Error("El mensaje del pedido es obligatorio.");
-  }
+"use strict";
+(() => {
+  const {$, node, button, option, money, price, whatsapp, imageUrl, fail} = App;
+  const db = App.client();
+  const cart = new Map();
+  let categorias = new Map(), marcas = new Map(), pagina = 0, version = 0, timer;
+  const PAGE = 12;
+  const disponible = p => !["Agotado", "Consultar por WhatsApp"].includes(p.estado);
+  const nombre = (map, id) => map.get(id) || "Sin especificar";
 
-  // El vendedor siempre confirma el precio y el stock final al recibir el mensaje.
-  const enlace = document.createElement("a");
-  enlace.href = "https://wa.me/" + numero + "?text=" + encodeURIComponent(mensaje);
-  enlace.target = "_blank";
-  enlace.rel = "noopener noreferrer";
-  enlace.textContent = "Enviar pedido por WhatsApp";
-  return enlace;
-}
+  $("slogan").textContent = TIENDA.slogan;
+  $("hero-descripcion").textContent = TIENDA.descripcion;
+  $("direccion").textContent = TIENDA.direccion;
+  $("horario").textContent = TIENDA.horario;
+  $("tiktok").href = TIENDA.tiktok;
+  $("facebook").href = TIENDA.facebook;
+  App.tallas.forEach(t => $("f-talla").append(option(t, t)));
+  const motion = Boolean(window.AOS && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (motion) {
+    AOS.init({once: true, duration: 500});
+  }
+  document.querySelectorAll(".mobile-menu a").forEach(a => a.addEventListener("click", () => {
+    document.querySelector(".mobile-menu").open = false;
+  }));
+  function foto(p, cls) {
+    const img = node("img", cls);
+    img.alt = p.nombre;
+    img.loading = "lazy";
+    img.decoding = "async";
+    const url = imageUrl(db, p.imagen_path);
+    if (url) img.src = url;
+    img.addEventListener("error", () => { img.hidden = true; });
+    return img;
+  }
+  function precios(p) {
+    const line = node("div", "price-line");
+    line.append(node("strong", "", money(price(p))));
+    if (p.precio_oferta != null) line.append(node("del", "", money(p.precio)));
+    return line;
+  }
+  function tarjeta(p) {
+    const card = node("article", "product-card");
+    if (motion) card.dataset.aos = "fade-up";
+    const imageButton = button("", () => detalle(p), "product-image");
+    imageButton.setAttribute("aria-label", "Ver " + p.nombre);
+    imageButton.append(foto(p, "product-photo"));
+    const body = node("div", "product-body");
+    body.append(node("p", "eyebrow", nombre(marcas, p.marca_id)),
+      node("h3", "", p.nombre), node("p", "status", p.estado), precios(p),
+      button("Ver producto", () => detalle(p), "button secondary full"));
+    card.append(imageButton, body);
+    return card;
+  }
+  function detalle(p) {
+    const area = $("detalle-contenido");
+    area.replaceChildren();
+    const layout = node("div", "detail-layout");
+    const info = node("div", "detail-info");
+    const title = node("h2", "", p.nombre);
+    title.id = "detalle-titulo";
+    info.append(node("p", "eyebrow", nombre(marcas, p.marca_id)), title,
+      precios(p), node("p", "status", p.estado), node("p", "muted", p.descripcion));
+    const label = node("label", "", "Talla");
+    const select = node("select");
+    select.append(option("", "Selecciona talla"));
+    p.tallas.forEach(t => select.append(option(t, t)));
+    label.append(select);
+    const error = node("p", "error");
+    error.setAttribute("role", "alert");
+    const add = open => {
+      if (!select.value) { error.textContent = "Selecciona una talla."; select.focus(); return; }
+      const key = p.id + ":" + select.value;
+      const item = cart.get(key);
+      if (item) item.cantidad = Math.min(20, item.cantidad + 1);
+      else cart.set(key, {producto: p, talla: select.value, cantidad: 1});
+      actualizarCarrito();
+      $("detalle").close();
+      if (open) $("carrito").showModal();
+      else $("abrir-carrito").focus();
+    };
+    if (disponible(p)) {
+      info.append(label, button("Agregar a mi pedido", () => add(false), "button primary full"),
+        button("Pedir por WhatsApp", () => add(true), "button secondary full"), error);
+    } else if (p.estado === "Consultar por WhatsApp") {
+      const a = node("a", "button primary full", "Consultar por WhatsApp");
+      a.href = whatsapp("Hola, quisiera consultar por " + p.nombre + ".");
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+      info.append(a);
+    }
+    layout.append(foto(p, "detail-photo"), info);
+    area.append(layout);
+    $("detalle").showModal();
+  }
+  function actualizarCarrito() {
+    const area = $("items-carrito");
+    area.replaceChildren();
+    let cents = 0, count = 0;
+    for (const [key, item] of cart) {
+      const unit = Math.round(price(item.producto) * 100);
+      cents += unit * item.cantidad; count += item.cantidad;
+      const row = node("div", "cart-row");
+      const info = node("div");
+      info.append(node("strong", "", item.producto.nombre),
+        node("p", "muted", item.talla + " · " + money(unit / 100)));
+      const controls = node("div", "quantity");
+      const change = delta => {
+        item.cantidad = Math.min(20, item.cantidad + delta);
+        if (item.cantidad <= 0) cart.delete(key);
+        actualizarCarrito();
+      };
+      const minus = button("−", () => change(-1), "icon-button");
+      const plus = button("+", () => change(1), "icon-button");
+      minus.setAttribute("aria-label", "Quitar una unidad de " + item.producto.nombre);
+      plus.setAttribute("aria-label", "Añadir una unidad de " + item.producto.nombre);
+      controls.append(minus, node("span", "", item.cantidad), plus);
+      row.append(info, controls);
+      area.append(row);
+    }
+    if (!count) area.append(node("p", "empty", "Tu pedido está vacío."));
+    $("contador").textContent = count;
+    $("total").textContent = money(cents / 100);
+    $("error-pedido").textContent = "";
+  }
+  $("abrir-carrito").addEventListener("click", () => { actualizarCarrito(); $("carrito").showModal(); });
+  $("form-pedido").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!cart.size) { $("error-pedido").textContent = "Agrega al menos un producto."; return; }
+    if (!$("entrega").value) return;
+    // El vendedor confirma el precio y stock final al recibir el mensaje.
+    const lines = ["Hola, quiero consultar este pedido de JC El Búnker de las Zapatillas."];
+    let cents = 0;
+    for (const item of cart.values()) {
+      const unit = Math.round(price(item.producto) * 100);
+      cents += unit * item.cantidad;
+      lines.push(item.cantidad + " × " + item.producto.nombre + " · " + item.talla + " · " + money(unit / 100));
+    }
+    lines.push("Entrega: " + $("entrega").value, "Total referencial: " + money(cents / 100),
+      "Quedo atento a la confirmación de precio y stock.");
+    window.open(whatsapp(lines.join(String.fromCharCode(10))), "_blank", "noopener,noreferrer");
+  });
+  async function cargar(reset = true) {
+    if (!db) return;
+    const current = ++version;
+    if (reset) {
+      pagina = 0;
+      $("productos").replaceChildren();
+    }
+    $("estado-catalogo").hidden = false;
+    $("estado-catalogo").textContent = "Cargando catálogo…";
+    $("ver-mas").hidden = true;
+    try {
+      let q = db.from("productos").select("*");
+      const search = $("buscar").value.trim().replace(/[%_*]/g, " ").split(String.fromCharCode(92)).join(" ");
+      if (search) q = q.ilike("nombre", "%" + search + "%");
+      if ($("f-categoria").value) q = q.eq("categoria_id", $("f-categoria").value);
+      if ($("f-marca").value) q = q.eq("marca_id", $("f-marca").value);
+      if ($("f-talla").value) q = q.contains("tallas", [$("f-talla").value]);
+      const order = $("f-orden").value;
+      q = order === "recientes" ? q.order("created_at", {ascending: false}) :
+        q.order("precio_final", {ascending: order === "asc"});
+      const rows = fail(await q.order("id").range(pagina * PAGE, pagina * PAGE + PAGE));
+      if (current !== version) return;
+      rows.slice(0, PAGE).forEach(p => $("productos").append(tarjeta(p)));
+      pagina++;
+      $("estado-catalogo").hidden = rows.length > 0 || pagina > 1;
+      $("estado-catalogo").textContent = $("buscar").value || $("f-categoria").value ||
+        $("f-marca").value || $("f-talla").value ? "No hay productos para estos filtros." : "Próximamente nuevos productos";
+      $("ver-mas").hidden = rows.length <= PAGE;
+      $("resultado").textContent = $("productos").children.length + " productos mostrados";
+      if (motion) AOS.refreshHard();
+    } catch {
+      if (current !== version) return;
+      $("estado-catalogo").hidden = false;
+      $("estado-catalogo").textContent = "No se pudo cargar el catálogo. Intenta nuevamente.";
+    }
+  }
+  async function iniciar() {
+    if (!db) {
+      $("estado-catalogo").textContent = "Próximamente nuevos productos";
+      $("estado-ofertas").textContent = "Las ofertas aparecerán cuando se conecte el catálogo.";
+      return;
+    }
+    try {
+      const [cats, brands] = await Promise.all([
+        db.from("categorias").select("id,nombre").order("nombre"),
+        db.from("marcas").select("id,nombre").order("nombre")
+      ]);
+      for (const c of fail(cats)) { categorias.set(c.id, c.nombre); $("f-categoria").append(option(c.id, c.nombre)); }
+      for (const m of fail(brands)) { marcas.set(m.id, m.nombre); $("f-marca").append(option(m.id, m.nombre)); }
+      await cargar();
+      const offers = fail(await db.from("productos").select("*").not("precio_oferta", "is", null)
+        .order("created_at", {ascending: false}).limit(4));
+      $("estado-ofertas").hidden = offers.length > 0;
+      $("estado-ofertas").textContent = "Próximamente ofertas.";
+      offers.forEach(p => $("productos-oferta").append(tarjeta(p)));
+      if (motion) AOS.refreshHard();
+    } catch {
+      $("estado-catalogo").textContent = "No se pudo conectar con el catálogo.";
+      $("estado-ofertas").textContent = "No se pudieron cargar las ofertas.";
+    }
+  }
+  $("buscar").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => cargar(), 250); });
+  ["f-categoria", "f-marca", "f-talla", "f-orden"].forEach(id => $(id).addEventListener("change", () => cargar()));
+  $("ver-mas").addEventListener("click", () => cargar(false));
+  actualizarCarrito();
+  iniciar();
+})();

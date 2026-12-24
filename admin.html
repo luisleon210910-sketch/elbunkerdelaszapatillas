@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://*.supabase.co blob:; connect-src https://*.supabase.co wss://*.supabase.co">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Administración · JC El Búnker</title>
+  <link rel="icon" type="image/png" href="./assets/logo.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./vendor/supabase.js" defer></script>
+  <script src="./config.js" defer></script>
+  <script src="./shared.js" defer></script>
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="header-inner wrap">
+    <a class="brand" href="./index.html"><img class="brand-logo" src="./assets/logo.png" alt=""><span class="brand-name"><strong>JC</strong> El Búnker<span>de las Zapatillas</span></span></a>
+    <div class="header-actions"><a class="button secondary" href="./index.html">Ver tienda</a><button id="salir" class="button secondary" type="button" hidden>Cerrar sesión</button></div>
+  </div></header>
+  <main class="wrap section admin-main">
+    <p class="eyebrow">JC · Gestión</p><h1>Administración</h1>
+    <p id="aviso" class="notice" role="status" aria-live="polite"></p>
+    <section id="login" class="panel login-panel">
+      <h2>Iniciar sesión</h2>
+      <form id="form-login" class="stack">
+        <label>Correo electrónico<input id="email" type="email" autocomplete="username" required></label>
+        <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="button primary" type="submit">Entrar al panel</button>
+      </form>
+    </section>
+    <div id="panel" hidden>
+      <section class="admin-columns">
+        <div class="panel">
+          <h2>Categorías</h2>
+          <form id="form-categoria" class="inline-form"><label>Nombre<input id="categoria-nombre" maxlength="80" required></label><button class="button primary" type="submit">Guardar</button><button id="cancelar-categoria" class="button secondary" type="button" hidden>Cancelar</button></form>
+          <div id="lista-categorias" class="admin-list"></div>
+        </div>
+        <div class="panel">
+          <h2>Marcas</h2>
+          <form id="form-marca" class="inline-form"><label>Nombre<input id="marca-nombre" maxlength="80" required></label><button class="button primary" type="submit">Guardar</button><button id="cancelar-marca" class="button secondary" type="button" hidden>Cancelar</button></form>
+          <div id="lista-marcas" class="admin-list"></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 id="titulo-producto">Nuevo producto</h2>
+        <form id="form-producto" class="stack">
+          <div class="form-grid">
+            <label>Nombre<input id="p-nombre" maxlength="120" required></label>
+            <label>Categoría<select id="p-categoria" required></select></label>
+            <label>Marca<select id="p-marca" required></select></label>
+            <label>Precio en S/<input id="p-precio" type="number" min="0.01" max="9999999999" step="0.01" required></label>
+            <label>Precio de oferta en S/ (opcional)<input id="p-oferta" type="number" min="0.01" max="9999999999" step="0.01"></label>
+            <label>Estado<select id="p-estado" required></select></label>
+          </div>
+          <fieldset><legend>Tallas disponibles</legend><div id="p-tallas" class="size-options"></div></fieldset>
+          <label>Descripción breve<textarea id="p-descripcion" maxlength="1000" rows="3"></textarea></label>
+          <label>Foto principal, JPG, PNG o WEBP hasta 5 MB<input id="p-foto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <p id="foto-actual" class="muted"></p>
+          <div class="actions"><button class="button primary" type="submit">Guardar producto</button><button id="cancelar-producto" class="button secondary" type="button" hidden>Cancelar edición</button></div>
+        </form>
+      </section>
+      <section class="panel"><h2>Productos</h2><div id="lista-productos" class="admin-list"></div></section>
+      <section class="panel"><h2>Respaldo</h2><p class="muted">El respaldo incluye categorías, marcas, productos y fotografías.</p>
+        <div class="actions"><button id="exportar" type="button" class="button secondary">Exportar JSON</button>
+          <label class="file-button">Importar JSON<input id="importar" type="file" accept=".json,application/json"></label></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

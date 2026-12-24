@@ -2,13 +2,99 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css; font-src 'self' https://fonts.gstatic.com">
-  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://*.supabase.co blob:; connect-src https://*.supabase.co wss://*.supabase.co">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>El Búnker de las Zapatillas</title>
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Catálogo de zapatillas de JC El Búnker de las Zapatillas en Arequipa. Consulta y coordina tu pedido por WhatsApp.">
+  <title>JC El Búnker de las Zapatillas</title>
+  <link rel="icon" type="image/png" href="./assets/logo.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./vendor/supabase.js" defer></script>
+  <script src="./config.js" defer></script>
+  <script src="./shared.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ" crossorigin="anonymous" defer></script>
   <script src="./script.js" defer></script>
 </head>
 <body>
-  <h1>El Búnker de las Zapatillas</h1>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="./index.html" aria-label="JC El Búnker de las Zapatillas, inicio">
+        <img class="brand-logo" src="./assets/logo.png" alt="">
+        <span class="brand-name"><strong>JC</strong> El Búnker<span>de las Zapatillas</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a href="./index.html">Inicio</a><a href="#catalogo">Catálogo</a><a href="#ofertas">Ofertas</a><a href="#contacto">Contacto</a>
+      </nav>
+      <div class="header-actions">
+        <details class="mobile-menu"><summary>Menú</summary>
+          <nav aria-label="Navegación móvil"><a href="./index.html">Inicio</a><a href="#catalogo">Catálogo</a><a href="#ofertas">Ofertas</a><a href="#contacto">Contacto</a></nav>
+        </details>
+        <button class="bag-button" id="abrir-carrito" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></svg>
+          <span>Pedido</span><b id="contador">0</b>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="contenido">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">JC · Arequipa, Perú</p>
+        <h1 id="slogan">Encuentra tu próximo par.</h1>
+        <p id="hero-descripcion">Explora el catálogo y coordina tu pedido directamente por WhatsApp.</p>
+        <a class="button primary" href="#catalogo">Ver catálogo <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span class="art-top">JC / CATÁLOGO</span><span class="art-mark">JC</span><span class="art-bottom">AREQUIPA · PERÚ</span></div>
+    </section>
+    <section id="catalogo" class="wrap section">
+      <div class="section-heading"><div><p class="eyebrow">Colección</p><h2>Catálogo</h2></div><p class="muted" id="resultado" aria-live="polite"></p></div>
+      <div class="filters" aria-label="Filtros del catálogo">
+        <label class="search-field">Buscar<input id="buscar" type="search" placeholder="Nombre del producto" maxlength="100"></label>
+        <label>Categoría<select id="f-categoria"><option value="">Todas</option></select></label>
+        <label>Marca<select id="f-marca"><option value="">Todas</option></select></label>
+        <label>Talla<select id="f-talla"><option value="">Todas</option></select></label>
+        <label>Precio<select id="f-orden"><option value="recientes">Más recientes</option><option value="asc">Menor a mayor</option><option value="desc">Mayor a menor</option></select></label>
+      </div>
+      <p id="estado-catalogo" class="empty" role="status">Cargando catálogo…</p>
+      <div id="productos" class="product-grid"></div>
+      <div class="center"><button class="button secondary" id="ver-mas" type="button" hidden>Ver más</button></div>
+    </section>
+    <section id="ofertas" class="wrap section offers">
+      <div class="section-heading"><div><p class="eyebrow">Precios especiales</p><h2>Ofertas</h2></div></div>
+      <p id="estado-ofertas" class="muted" role="status">Cargando ofertas…</p>
+      <div id="productos-oferta" class="product-grid"></div>
+    </section>
+  </main>
+  <footer id="contacto" class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="./index.html"><img class="brand-logo" src="./assets/logo.png" alt=""><span class="brand-name"><strong>JC</strong> El Búnker<span>de las Zapatillas</span></span></a>
+      <div><h2>Contacto</h2><p id="direccion">Arequipa, Perú</p><p id="horario"></p></div>
+      <div class="socials">
+        <a id="tiktok" target="_blank" rel="noopener noreferrer">TikTok</a>
+        <a id="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a class="admin-link" href="./admin.html">Admin</a>
+      </div>
+    </div>
+  </footer>
+  <dialog id="detalle" class="detail-dialog" aria-labelledby="detalle-titulo">
+    <button type="button" class="close" data-close="detalle" aria-label="Cerrar producto">×</button>
+    <div id="detalle-contenido"></div>
+  </dialog>
+  <dialog id="carrito" class="drawer" aria-labelledby="carrito-titulo">
+    <div class="drawer-head"><h2 id="carrito-titulo">Tu pedido</h2><button type="button" class="close" data-close="carrito" aria-label="Cerrar pedido">×</button></div>
+    <div id="items-carrito" class="cart-items"></div>
+    <div class="drawer-bottom">
+      <p class="total">Total referencial <strong id="total">S/ 0.00</strong></p>
+      <p class="muted">La venta y coordinación de pago se realiza por WhatsApp. El vendedor confirma el precio y stock final.</p>
+      <form id="form-pedido">
+        <label>Tipo de entrega<select id="entrega" required><option value="">Selecciona una opción</option><option>Delivery en Arequipa</option><option>Recojo en tienda</option><option>Envío a provincia</option></select></label>
+        <button class="button primary full" type="submit">Enviar pedido por WhatsApp</button>
+      </form>
+      <p id="error-pedido" class="error" role="alert"></p>
+    </div>
+  </dialog>
 </body>
 </html>
