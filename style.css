@@ -181,7 +181,7 @@ legend { color: var(--muted); font-size: .85rem; font-weight: 700; padding: 0 6p
 }
 
 /* Pie de página de contacto */
-.site-footer { background: #111318; color: #fff; border-top: 0; padding: 42px 0 30px; }
+.site-footer { background: #fff; color: #172033; border-top: 0; padding: 42px 0 30px; }
 .footer-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
 .footer-brand { flex-direction: column; gap: 9px; font: 700 clamp(1.15rem, 2.5vw, 1.7rem)/1.2 var(--display); }
 .footer-brand .brand-logo { width: 58px; height: 58px; }
@@ -189,13 +189,13 @@ legend { color: var(--muted); font-size: .85rem; font-weight: 700; padding: 0 6p
 .footer-whatsapp:hover { background: #116a39; }
 .footer-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; font-size: .9rem; font-weight: 700; }
 .footer-socials a:hover, .site-footer .admin-link:hover { text-decoration: underline; }
-.footer-contact-card { width: min(100%, 410px); margin-top: 10px; padding: 22px; border: 1px solid #42454e; border-radius: 14px; background: #1c1f26; }
-.footer-contact-card .footer-caption { color: #b9c9df; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.footer-contact-card { width: min(100%, 410px); margin-top: 10px; padding: 22px; border: 1px solid #d7dce5; border-radius: 14px; background: #f7f8fa; }
+.footer-contact-card .footer-caption { color: #515d70; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .footer-contact-card h2 { font-size: 1.65rem; margin: 7px 0; }
-.footer-contact-card p { color: #d2d7e0; }
+.footer-contact-card p { color: #465265; }
 .footer-contact-card .footer-note { margin-top: 14px; padding-top: 0; border-top: 0; }
-.site-footer .admin-link { color: #c1c7d1; }
-.site-footer :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.site-footer .admin-link { color: #515d70; }
+.site-footer :focus-visible { outline: 2px solid #172033; outline-offset: 4px; }
 
 /* Tienda de zapatillas */
 .shop-page .wrap { width: min(1180px, calc(100% - 64px)); }
