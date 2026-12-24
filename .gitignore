@@ -10,3 +10,13 @@
 id_rsa
 id_ed25519
 *service-account*.json
+.npmrc
+.netrc
+.pypirc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*~
