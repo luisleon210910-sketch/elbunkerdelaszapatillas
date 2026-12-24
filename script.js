@@ -174,10 +174,42 @@
       $("estado-catalogo").textContent = "No se pudo cargar el catálogo. Intenta nuevamente.";
     }
   }
+  function mostrarSeleccion(productos) {
+    const destacados = $("productos-destacados");
+    destacados.replaceChildren();
+    $("estado-destacados").hidden = productos.length > 0;
+    $("estado-destacados").textContent = "Próximamente nuevos productos";
+    productos.forEach(p => destacados.append(tarjeta(p)));
+    if (!productos.length) return;
+    const principal = productos[0];
+    const url = imageUrl(db, principal.imagen_path);
+    if (!url) return;
+    const fotoPrincipal = $("hero-foto");
+    fotoPrincipal.alt = principal.nombre;
+    fotoPrincipal.addEventListener("error", () => {
+      fotoPrincipal.hidden = true;
+      document.querySelector(".hero-art").classList.remove("has-product");
+      $("hero-catalogo").hidden = false;
+      $("hero-ver-producto").hidden = true;
+      $("slogan").textContent = TIENDA.slogan;
+      $("hero-descripcion").textContent = TIENDA.descripcion;
+      $("hero-etiqueta").textContent = "JC · Colección de zapatillas";
+    }, {once: true});
+    fotoPrincipal.src = url;
+    fotoPrincipal.hidden = false;
+    document.querySelector(".hero-art").classList.add("has-product");
+    $("hero-etiqueta").textContent = "Selección destacada";
+    $("slogan").textContent = principal.nombre;
+    $("hero-descripcion").textContent = money(price(principal)) + " · Consulta disponibilidad en la tienda.";
+    $("hero-catalogo").hidden = true;
+    $("hero-ver-producto").hidden = false;
+    $("hero-ver-producto").addEventListener("click", () => detalle(principal));
+  }
   async function iniciar() {
     if (!db) {
       $("estado-catalogo").textContent = "Próximamente nuevos productos";
       $("estado-ofertas").textContent = "Las ofertas aparecerán cuando se conecte el catálogo.";
+      $("estado-destacados").textContent = "Próximamente nuevos productos";
       return;
     }
     try {
@@ -188,6 +220,8 @@
       for (const c of fail(cats)) { categorias.set(c.id, c.nombre); $("f-categoria").append(option(c.id, c.nombre)); }
       for (const m of fail(brands)) { marcas.set(m.id, m.nombre); $("f-marca").append(option(m.id, m.nombre)); }
       await cargar();
+      const destacados = fail(await db.from("productos").select("*").order("created_at", {ascending: false}).limit(3));
+      mostrarSeleccion(destacados);
       const offers = fail(await db.from("productos").select("*").not("precio_oferta", "is", null)
         .order("created_at", {ascending: false}).limit(4));
       $("estado-ofertas").hidden = offers.length > 0;
@@ -197,6 +231,7 @@
     } catch {
       $("estado-catalogo").textContent = "No se pudo conectar con el catálogo.";
       $("estado-ofertas").textContent = "No se pudieron cargar las ofertas.";
+      $("estado-destacados").textContent = "No se pudieron cargar los destacados.";
     }
   }
   $("buscar").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => cargar(), 250); });
