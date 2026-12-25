@@ -1,6 +1,12 @@
 "use strict";
 const App = (() => {
-  const tallas = Array.from({length: 10}, (_, i) => "EUR " + (36 + i));
+  const tallas = Array.from({length: 11}, (_, i) => "EUR " + (36 + i));
+  const grupos = [
+    "PUMA", "FILA Y RS", "REEBOK", "JORDAN", "LACOSTE", "EXCLUSIVAS",
+    "NIKE 1", "NIKE 2", "NIKE 3", "NIKE 4", "ADIDAS 1", "ADIDAS 2",
+    "NEW BALANCE Y CONVERSE", "POLO", "MICHELIN", "UNDER ARMOUR", "TERREX",
+    "MERRELL", "CATERPILLAR, HI-TEC Y GOODYEAR", "BABY JC"
+  ];
   const estados = ["Disponible", "Nuevo", "Oferta", "Consultar por WhatsApp", "Agotado"];
   const imagePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](jpg|png|webp)$/;
   const $ = id => document.getElementById(id);
@@ -75,5 +81,5 @@ const App = (() => {
     if (img.complete && !img.naturalWidth) hide();
   });
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).close()));
-  return {$, node, button, option, money, price, whatsapp, client, imageUrl, validateImage, fail, tallas, estados, imagePattern};
+  return {$, node, button, option, money, price, whatsapp, client, imageUrl, validateImage, fail, grupos, tallas, estados, imagePattern};
 })();

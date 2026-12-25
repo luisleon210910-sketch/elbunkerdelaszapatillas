@@ -10,12 +10,12 @@
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
-  <link rel="stylesheet" href="./style.css?v=20261224-9">
+  <link rel="stylesheet" href="./style.css?v=20261225-3">
   <script src="./vendor/supabase.js" defer></script>
   <script src="./config.js?v=20261224-1" defer></script>
-  <script src="./shared.js?v=20261224-1" defer></script>
+  <script src="./shared.js?v=20261225-3" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ" crossorigin="anonymous" defer></script>
-  <script src="./script.js?v=20261224-8" defer></script>
+  <script src="./script.js?v=20261225-3" defer></script>
 </head>
 <body class="shop-page">
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -32,7 +32,7 @@
         <details class="mobile-menu"><summary>Menú</summary>
           <nav aria-label="Navegación móvil"><a href="./index.html">Inicio</a><a href="#destacados">Destacados</a><a href="#catalogo">Catálogo</a><a href="#ofertas">Ofertas</a><a href="#contacto">Contacto</a></nav>
         </details>
-        <button class="bag-button" id="abrir-carrito" type="button">
+        <button class="bag-button" id="abrir-carrito" aria-label="Abrir pedido" aria-describedby="contador" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></svg>
           <span>Pedido</span><b id="contador">0</b>
         </button>
@@ -55,13 +55,18 @@
         </div>
       </div>
     </section>
-    <section id="destacados" class="wrap section featured-section" aria-labelledby="destacados-titulo">
+    <section data-aos="jc-rise" data-aos-offset="24" id="destacados" class="wrap section featured-section" aria-labelledby="destacados-titulo">
       <div class="section-heading centered-heading"><div><p class="eyebrow">Selección JC</p><h2 id="destacados-titulo">Destacados</h2></div></div>
       <p id="estado-destacados" class="muted centered-heading" role="status">Cargando destacados…</p>
       <div id="productos-destacados" class="product-grid featured-grid"></div>
     </section>
-    <section id="catalogo" class="wrap section">
+    <section data-aos="jc-rise" data-aos-offset="24" id="catalogo" class="wrap section">
       <div class="section-heading"><div><p class="eyebrow">Colección</p><h2>Catálogo</h2></div><p class="muted" id="resultado" aria-live="polite"></p></div>
+      <div class="rail">
+        <button type="button" aria-label="Grupos anteriores" id="prev-group">‹</button>
+        <div id="grupos" role="group" aria-label="Marcas y colecciones"></div>
+        <button type="button" aria-label="Grupos siguientes" id="next-group">›</button>
+      </div>
       <div class="filters" aria-label="Filtros del catálogo">
         <label class="search-field">Buscar<input id="buscar" type="search" placeholder="Nombre del producto" maxlength="100"></label>
         <label>Categoría<select id="f-categoria"><option value="">Todas</option></select></label>
@@ -73,7 +78,7 @@
       <div id="productos" class="product-grid"></div>
       <div class="center"><button class="button secondary" id="ver-mas" type="button" hidden>Ver más</button></div>
     </section>
-    <section id="ofertas" class="wrap section offers">
+    <section data-aos="jc-rise" data-aos-offset="24" id="ofertas" class="wrap section offers">
       <div class="section-heading"><div><p class="eyebrow">Precios especiales</p><h2>Ofertas</h2></div></div>
       <p id="estado-ofertas" class="muted" role="status">Cargando ofertas…</p>
       <div id="productos-oferta" class="product-grid"></div>

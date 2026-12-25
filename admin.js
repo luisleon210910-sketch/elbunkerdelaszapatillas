@@ -15,10 +15,11 @@
   }
   async function run(fn) {
     if (ocupado) return;
+    $("panel").inert = true;
     ocupado = true; aviso("");
     try { await fn(); }
     catch (e) { aviso(e instanceof Error ? e.message : (e.message || "No se pudo completar la operación.")); }
-    finally { ocupado = false; }
+    finally { $("panel").inert = false; ocupado = false; }
   }
   async function verificar() {
     const user = fail(await db.auth.getUser()).user;
@@ -42,6 +43,7 @@
     rellenarSelect("p-categoria", categorias);
     rellenarSelect("p-marca", marcas);
     renderProductos();
+    pendientes();
   }
   function rellenarSelect(id, rows) {
     const select = $(id), previous = select.value;
@@ -96,7 +98,55 @@
     input.type = "checkbox"; input.value = t; input.id = "talla-" + i;
     label.append(input, node("span", "", t)); $("p-tallas").append(label);
   });
+  const nike = [
+    ["Nike Cortez", "Zapatillas para mujer", 469, 234.95],
+    ["Nike United Jr Mercurial Superfly 10 Academy", "Zapatillas de fútbol para niños grandes", 369, 188.45],
+    ["Nike Dunk Low SE", "Zapatillas para mujer", 549, 384.93],
+    ["Nike Free Ride", "Zapatillas de correr para niños grandes", 369, 299.91],
+    ["Nike Tennis Essential (Blanco/Azul)", "Zapatillas casuales", 369, 188.45],
+    ["Nike Air Max Portal", "Zapatillas para mujer", 579, 347.94],
+    ["Nike Team Hustle D 12", "Zapatillas bebé e infantil", 299, 269.91],
+    ["Nike Air Max Moto 2K 2Tone", "Zapatillas para hombre", 639, 447.93],
+    ["ACG Pegasus Trail GORE-TEX", "Trail running impermeable para hombre", 619, 557.91],
+    ["Nike Tennis Essential (Blanco)", "Zapatillas bebé e infantil", 169, 152.91],
+    ["Nike Quest 7", "Zapatillas de correr en pavimento para mujer", 379, 341.91],
+    ["Nike Total 90", "Zapatillas para mujer", 569, 259.45],
+    ["Nike Alphafly 3", "Carrera en pavimento para mujer", 1319, 592.45],
+    ["Nike 24.7", "Zapatillas para mujer", 649, 454.93],
+    ["Nike Court Vision Low 2D Premium", "Zapatillas para mujer", 319, 191.94]
+  ];
+  function pendientes() {
+    const lista = $("borrador"), prev = lista.value;
+    lista.replaceChildren(option("", "Seleccionar modelo…"));
+    nike.forEach(([name], i) => {
+      if (!productos.some(p => p.nombre.trim().toLowerCase() === name.toLowerCase())) lista.append(option(i, name));
+    });
+    lista.value = prev;
+    lista.disabled = lista.length === 1;
+  }
+  $("borrador").onchange = e => {
+    const value = e.target.value;
+    if (($("p-nombre").value || $("p-foto").files.length) &&
+        !confirm("¿Reemplazar la ficha actual sin guardar?")) { e.target.value = ""; return; }
+    resetProducto();
+    if (!value) return;
+    e.target.value = value;
+    const [name, desc, normal, oferta] = nike[value];
+    $("p-nombre").value = name;
+    $("p-descripcion").value = desc;
+    $("p-precio").value = normal;
+    $("p-oferta").value = oferta;
+    $("p-estado").value = "Oferta";
+    $("p-marca").value = marcas.find(m => m.nombre.trim().toUpperCase() === "NIKE")?.id || "";
+    $("p-categoria").value = categorias.find(c => c.nombre.trim().toUpperCase() === "NIKE 1")?.id || "";
+    document.querySelectorAll("#p-tallas input").forEach(c => {
+      c.checked = ["EUR 44", "EUR 45", "EUR 46"].includes(c.value);
+    });
+    $("foto-actual").textContent = desc.includes("infantil") || desc.includes("niños")
+      ? "Modelo juvenil o infantil. Confirma EUR 44–46 antes de publicar." : "Falta la foto principal.";
+  };
   function resetProducto() {
+    $("borrador").value = "";
     productoId = null;
     $("form-producto").reset();
     $("titulo-producto").textContent = "Nuevo producto";
@@ -104,6 +154,7 @@
     $("cancelar-producto").hidden = true;
   }
   function editar(p) {
+    $("borrador").value = "";
     productoId = p.id;
     $("titulo-producto").textContent = "Editar producto";
     $("p-nombre").value = p.nombre;
@@ -179,9 +230,13 @@
           (oferta !== null && (!Number.isFinite(oferta) || oferta <= 0 || oferta >= precio)) ||
           (estado === "Oferta" && oferta === null)) throw new Error("Revisa nombre, tallas y precios. Una oferta requiere un precio menor.");
       const file = $("p-foto").files[0];
+      if (productoId && !old) throw new Error("El producto ya no existe. Cancela la edición.");
+      if (!categorias.some(c => c.id === $("p-categoria").value) ||
+          !marcas.some(m => m.id === $("p-marca").value)) throw new Error("Selecciona categoría y marca.");
       if (!old && !file) throw new Error("Selecciona una foto principal.");
       let uploaded = null;
       if (file) uploaded = await subirFoto(file);
+      if (!autorizado) throw new Error("Sesión vencida. Vuelve a iniciar sesión.");
       const data = {nombre, precio, precio_oferta: oferta, tallas: sizes, estado,
         categoria_id: $("p-categoria").value, marca_id: $("p-marca").value,
         descripcion: $("p-descripcion").value.trim(), imagen_path: uploaded || old.imagen_path};

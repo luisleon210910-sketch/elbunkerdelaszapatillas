@@ -262,11 +262,44 @@ body.shop-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-dire
   .hero-terrex img { animation: none; }
 }
 
+/* AOS solo prepara elementos cuando su JS está disponible. */
+.shop-page { --ease-out: cubic-bezier(.23, 1, .32, 1); }
+dialog { overscroll-behavior: contain; }
+.shop-page :is(button, .button, summary) { touch-action: manipulation; }
+.shop-page :is(.close, .icon-button, .mobile-menu summary) { min-width: 44px; min-height: 44px; }
+.shop-page .filters label { min-width: 0; color: #344052; }
+.shop-page .filters :is(input, select) { min-height: 44px; font-size: 1rem; }
+@media (max-width: 480px) {
+  .shop-page .filters :is(input, select) { padding-inline: 8px; }
+}
+.shop-page .filters :is(input, select):focus,
+.shop-page .filters input:not(:placeholder-shown),
+.shop-page .filters select:has(option:checked:not([value=""], [value="recientes"])) {
+  border-color: #344052;
+  background-color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shop-page [data-aos="jc-rise"].aos-init {
+    transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), translate 180ms var(--ease-out);
+  }
+  .shop-page [data-aos="jc-rise"].aos-init:not(.aos-animate):not(:focus-within) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .shop-page [data-aos="jc-rise"]:has(:focus-visible) { transition: none; }
+  .shop-page :is(.button, .bag-button, .icon-button, .close, .filters select) {
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+  }
+  .shop-page :is(.button, .bag-button, .icon-button, .close, .filters select):active:not(:disabled, :focus-visible) {
+    transform: scale(.97);
+  }
+}
+
 /* Movimiento de las tarjetas del catálogo */
 .shop-page .product-card {
-  transition: translate .22s ease, box-shadow .22s ease, border-color .22s ease, opacity .5s ease;
+  transition: translate 180ms var(--ease-out);
 }
-.shop-page .product-photo { transition: transform .28s ease; }
+.shop-page .product-photo { transition: transform 240ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .shop-page .product-card:hover {
     translate: 0 -5px;
@@ -289,3 +322,49 @@ body.shop-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-dire
   .shop-page .product-card:hover .product-photo,
   .shop-page .product-card:active .product-photo { transform: none; }
 }
+
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+#grupos {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b7bec6 transparent;
+  padding: 6px;
+}
+.rail button {
+  flex: none;
+  white-space: nowrap;
+  border: 1px solid #d9dde2;
+  border-radius: 999px;
+  background: white;
+  color: #172033;
+  min-height: 44px;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+.rail > button { width: 44px; font-size: 1.45rem; }
+.rail .group-chip { font-size: .8rem; font-weight: 800; padding: 0 17px; }
+@media (hover:hover) and (pointer:fine) {
+  .rail button:enabled:hover { border-color: black; background: #eef0f2; }
+}
+.rail .group-chip[aria-pressed=true], .rail .group-chip[aria-pressed=true]:hover {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rail button:enabled:active:not(:focus-visible) { transform: scale(.97); }
+}
+@media (max-width:720px) {
+  .rail > button { display: none; }
+  #grupos { scrollbar-width: none; }
+}
+.admin-list:is(#lista-categorias, #lista-marcas) { max-height: 18rem; overflow: auto; }
+#borrador { min-width: 0; max-width: 100%; }

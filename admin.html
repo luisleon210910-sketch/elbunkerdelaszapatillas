@@ -8,11 +8,11 @@
   <title>Administración · JC El Búnker</title>
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="./style.css?v=20261224-3">
+  <link rel="stylesheet" href="./style.css?v=20261225-3">
   <script src="./vendor/supabase.js" defer></script>
   <script src="./config.js?v=20261224-1" defer></script>
-  <script src="./shared.js?v=20261224-1" defer></script>
-  <script src="./admin.js?v=20261224-1" defer></script>
+  <script src="./shared.js?v=20261225-3" defer></script>
+  <script src="./admin.js?v=20261225-3" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="header-inner wrap">
@@ -45,6 +45,10 @@
       </section>
       <section class="panel">
         <h2 id="titulo-producto">Nuevo producto</h2>
+        <label>Modelos Nike pendientes de foto
+          <select id="borrador"></select>
+        </label>
+        <p class="muted">Elige un modelo para rellenar la ficha. Revisa las tallas y añade la foto antes de guardar.</p>
         <form id="form-producto" class="stack">
           <div class="form-grid">
             <label>Nombre<input id="p-nombre" maxlength="120" required></label>
