@@ -23,6 +23,29 @@
     document.querySelector(".mobile-menu").open = false;
   }));
   function foto(p, cls) {
+    // La lámina de Nike contiene tres columnas y cinco filas de fotografías.
+    if (Number.isInteger(p.foto_indice) && p.foto_indice >= 0 && p.foto_indice < 15) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("class", cls);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", p.nombre);
+      svg.setAttribute("viewBox", "0 0 158 116");
+      svg.setAttribute("overflow", "hidden");
+      const frame = document.createElementNS(ns, "svg");
+      frame.setAttribute("width", "158");
+      frame.setAttribute("height", "116");
+      frame.setAttribute("overflow", "hidden");
+      const photo = document.createElementNS(ns, "image");
+      photo.setAttribute("href", imageUrl(db, p.imagen_path));
+      photo.setAttribute("width", "554");
+      photo.setAttribute("height", "1221");
+      photo.setAttribute("x", -[23, 198, 372][p.foto_indice % 3]);
+      photo.setAttribute("y", -[62, 302, 542, 783, 1023][Math.floor(p.foto_indice / 3)]);
+      frame.append(photo);
+      svg.append(frame);
+      return svg;
+    }
     const img = node("img", cls);
     img.alt = p.nombre;
     img.loading = "lazy";

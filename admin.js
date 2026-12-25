@@ -241,6 +241,7 @@
         categoria_id: $("p-categoria").value, marca_id: $("p-marca").value,
         descripcion: $("p-descripcion").value.trim(), imagen_path: uploaded || old.imagen_path};
       try {
+        if (uploaded && old?.foto_indice != null) data.foto_indice = null;
         const query = productoId ? db.from("productos").update(data).eq("id", productoId) :
           db.from("productos").insert(data);
         fail(await query.select("id").single());
@@ -328,7 +329,8 @@
         throw new Error("Producto inválido en el respaldo.");
       return {id: p.id, nombre: p.nombre.trim(), categoria_id: p.categoria_id, marca_id: p.marca_id,
         precio: p.precio, precio_oferta: p.precio_oferta ?? null, tallas: p.tallas, estado: p.estado,
-        descripcion: p.descripcion, imagen_path: p.imagen_path};
+        descripcion: p.descripcion, imagen_path: p.imagen_path,
+        foto_indice: Number.isInteger(p.foto_indice) ? p.foto_indice : null};
     });
     for (const rows of [cats, brands, prods]) {
       if (new Set(rows.map(r => r.id)).size !== rows.length) throw new Error("Hay identificadores repetidos.");
