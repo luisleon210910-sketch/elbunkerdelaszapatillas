@@ -476,3 +476,14 @@ dialog { overscroll-behavior: contain; }
 .product-card .discount { position: absolute; top: 10px; left: 10px; background: #075c37; color: white; pointer-events: none; }
 .product-card .product-image:has(svg) { background: #eeeeee; }
 .shop-page .product-image svg.product-photo { mix-blend-mode: normal; }
+
+.excel-panel summary { font: 700 1.2rem var(--display); cursor: pointer; padding-block: 6px; }
+.excel-panel p { margin: 14px 0; max-width: 78ch; }
+.excel-panel label { min-width: 0; }
+.excel-panel input { min-width: 0; max-width: 100%; }
+.excel-panel .actions { flex-wrap: wrap; gap: 8px; }
+#excel-preview { max-height: 320px; overflow: auto; margin: 12px 0; padding: 0; }
+#excel-preview li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#excel-preview img { width: 62px; height: 52px; object-fit: contain; flex: none; }
+#excel-save { background: #086d43; color: white; }
+#excel-status { font-weight: 700; }

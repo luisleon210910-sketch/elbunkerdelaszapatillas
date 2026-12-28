@@ -8,11 +8,12 @@
   <title>Administración · JC El Búnker</title>
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="./style.css?v=20261225-8">
+  <link rel="stylesheet" href="./style.css?v=20261225-9">
   <script src="./vendor/supabase.js" defer></script>
   <script src="./config.js?v=20261224-1" defer></script>
   <script src="./shared.js?v=20261225-4" defer></script>
-  <script src="./admin.js?v=20261225-8" defer></script>
+  <script src="./excel-import.js?v=1" defer></script>
+  <script src="./admin.js?v=20261225-9" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="header-inner wrap">
@@ -31,6 +32,24 @@
       </form>
     </section>
     <div id="panel" hidden>
+      <details class="panel excel-panel" id="excel-panel">
+        <summary>Importar zapatillas desde Excel</summary>
+        <p>Descarga la plantilla y completa la hoja Productos con un modelo por fila. Usa los nombres de marcas y categorías del panel.</p>
+        <button class="button secondary" type="button" id="excel-template">Descargar plantilla Excel</button>
+        <p>Escribe las tallas separadas por comas (40, 41, 42). En Foto indica el nombre del archivo, por ejemplo cortez.jpg, y selecciona las imágenes aquí.</p>
+        <div class="form-grid">
+          <label>1. Archivo Excel (.xlsx)<input type="file" id="excel-file" accept=".xlsx"></label>
+          <label>2. Fotografías (JPG, PNG o WEBP)<input type="file" id="excel-photos" multiple accept="image/jpeg,image/png,image/webp"></label>
+        </div>
+        <p class="muted">Hasta 100 modelos por lote y 5 MB por foto. Solo se añaden productos nuevos.</p>
+        <div class="actions">
+          <button type="button" id="excel-check" class="button secondary">Revisar antes de importar</button>
+          <button type="button" id="excel-reset" class="button secondary">Limpiar</button>
+        </div>
+        <p role="status" id="excel-status"></p>
+        <ol id="excel-preview"></ol>
+        <button type="button" id="excel-save" class="button primary" hidden>Confirmar importación</button>
+      </details>
       <section class="admin-columns">
         <div class="panel">
           <h2>Categorías</h2>

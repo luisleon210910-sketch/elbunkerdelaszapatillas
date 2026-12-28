@@ -8,6 +8,7 @@
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const aviso = text => { $("aviso").textContent = text; };
   function ocultar() {
+    limpiarExcel();
     autorizado = false;
     $("panel").hidden = true; $("login").hidden = false; $("salir").hidden = true;
     categorias = []; marcas = []; productos = [];
@@ -377,6 +378,10 @@
       if (data.length) fail(await db.from("productos").upsert(data));
       resetProducto(); await cargar(); aviso("Respaldo importado.");
     }).catch(() => {});
+  });
+  const limpiarExcel = iniciarExcel({
+    run, todos, cargar, subirFoto, limpiarFoto, db,
+    autorizado: () => autorizado
   });
   inicio().catch(e => aviso(e.message || "No se pudo verificar la sesión."));
 })();
