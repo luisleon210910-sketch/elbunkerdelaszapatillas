@@ -6,7 +6,7 @@ const TIENDA = Object.freeze({
   whatsapp: "51922199069",
   slogan: "Encuentra tu próximo par.",
   descripcion: "Explora el catálogo y coordina tu pedido directamente por WhatsApp.",
-  direccion: "Arequipa, Perú · Dirección por confirmar",
+  direccion: "Óvalo, C. Quinta Romaña 315, Arequipa 04001, Perú",
   horario: "Consulta el horario por WhatsApp",
   tiktok: "https://www.tiktok.com/@el.bnker.de.las.z",
   facebook: "https://www.facebook.com/p/JC-El-B%C3%BAnker-de-las-Zapatillas-61578125185660/?locale=es_LA"

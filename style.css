@@ -368,3 +368,16 @@ dialog { overscroll-behavior: contain; }
 }
 .admin-list:is(#lista-categorias, #lista-marcas) { max-height: 18rem; overflow: auto; }
 #borrador { min-width: 0; max-width: 100%; }
+
+.reviews h2 { text-align: center; text-wrap: balance; }
+.review-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 32px; }
+.review-grid figure { margin: 0; border-top: 1px solid var(--line); padding: 20px 0; display: flex; flex-direction: column; gap: 12px; }
+.review-grid span { color: #936009; letter-spacing: .14em; }
+.review-grid blockquote { margin: 0; font-weight: 600; }
+.review-grid figcaption { margin-top: auto; color: var(--muted); font-size: .9rem; font-weight: 800; }
+.footer-contact-card #direccion { font-size: 1.35rem; line-height: 1.3; text-wrap: balance; }
+.footer-contact-card .button { margin: 8px 0 14px; }
+@media (max-width: 760px) {
+  .review-grid { grid-template-columns: 1fr; gap: 0; margin-top: 22px; }
+  .review-grid figure { gap: 8px; }
+}
