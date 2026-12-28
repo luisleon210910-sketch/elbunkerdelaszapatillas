@@ -189,7 +189,25 @@ legend { color: var(--muted); font-size: .85rem; font-weight: 700; padding: 0 6p
 .footer-whatsapp:hover { background: #116a39; }
 .footer-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; font-size: .9rem; font-weight: 700; }
 .footer-socials a:hover, .site-footer .admin-link:hover { text-decoration: underline; }
-.footer-contact-card { width: min(100%, 410px); margin-top: 10px; padding: 22px; border: 1px solid #d7dce5; border-radius: 14px; background: #f7f8fa; }
+.store-location {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(300px, 34%) 1fr;
+  margin-block: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.store-map { display: block; width: 100%; height: 100%; min-height: 360px; border: 0; }
+.footer-contact-card { align-self: center; text-align: left; padding: clamp(22px, 3vw, 40px); }
+.footer-contact-card .button.primary { background: var(--ink); color: #fff; border-radius: 999px; }
+.footer-contact-card .button.primary:hover { background: #344052; }
+@media (max-width: 760px) {
+  .store-location { grid-template-columns: 1fr; }
+  .footer-contact-card { text-align: center; }
+  .store-map { height: 300px; min-height: 0; }
+}
 .footer-contact-card .footer-caption { color: #515d70; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .footer-contact-card h2 { font-size: 1.65rem; margin: 7px 0; }
 .footer-contact-card p { color: #465265; }
