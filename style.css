@@ -487,3 +487,178 @@ dialog { overscroll-behavior: contain; }
 #excel-preview img { width: 62px; height: 52px; object-fit: contain; flex: none; }
 #excel-save { background: #086d43; color: white; }
 #excel-status { font-weight: 700; }
+
+
+/* === Mejoras de auditoría (UX móvil, accesibilidad, estados y admin) === */
+.shop-page .hero-terrex img { width: min(92%, 390px); }
+.state-box {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--muted);
+  padding: 20px 16px;
+}
+.state-box .state-text { margin: 0; font-weight: 600; }
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.empty .state-text { margin: 0; }
+.retry-btn { min-height: 44px; padding-inline: 20px; }
+
+.card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: .78rem;
+  font-weight: 800;
+  color: #fff;
+  pointer-events: none;
+}
+.badge-new { background: #172033; }
+.badge-out { background: #8f2d2d; }
+.badge-ask { background: #3b4b63; }
+
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: .9rem;
+  color: var(--muted);
+}
+.trust-strip strong { color: var(--ink); }
+
+/* Objetivos táctiles mínimos de 44x44 px */
+.size-chip { min-width: 44px; min-height: 44px; padding: 4px 8px; font-weight: 700; }
+.mobile-menu nav a { min-height: 44px; display: flex; align-items: center; }
+.footer-whatsapp { min-height: 44px; padding: 10px 18px; }
+.icon-button { min-width: 40px; min-height: 40px; }
+.admin-row .button { min-height: 44px; padding: 8px 14px; font-size: .88rem; }
+
+/* Botón eliminar diferenciado */
+.button.danger {
+  background: #fff5f5;
+  color: #8f2d2d;
+  border-color: #e4b4b4;
+}
+.button.danger:hover {
+  background: #fde8e8;
+  border-color: #c98686;
+}
+
+/* Panel admin móvil-primero */
+.draft-wrap { margin-bottom: 18px; }
+.photo-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.preview-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #eef0f3;
+  flex: none;
+}
+.admin-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.admin-section-head h2 { margin-bottom: 0; }
+.admin-filters {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.admin-filters :is(input, select) { min-height: 44px; font-size: 1rem; }
+.admin-product-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.admin-thumb-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: #eef0f3;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 4px;
+}
+.admin-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.admin-product-info {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.admin-product-info strong { overflow-wrap: anywhere; }
+.admin-sizes { font-size: .82rem; }
+.admin-product-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-status-select {
+  width: auto;
+  min-width: 140px;
+  min-height: 44px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.admin-collapse summary {
+  font: 700 1.25rem var(--display);
+  cursor: pointer;
+  padding-block: 6px;
+}
+.admin-tax-grid { margin-top: 16px; }
+.admin-tax-grid h3 { margin: 0 0 10px; font-size: 1.15rem; }
+.empty-admin { padding: 18px 0; }
+.size-options label { min-height: 44px; padding: 6px 12px; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .trust-strip { grid-template-columns: 1fr; }
+  .shop-page main { padding-bottom: 64px; }
+  .admin-filters { grid-template-columns: 1fr 1fr; }
+  .admin-filters .search-field { grid-column: 1 / -1; }
+  .admin-product-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: start;
+  }
+  .admin-thumb-wrap { width: 56px; height: 56px; }
+  .admin-product-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+  }
+  .admin-status-select { width: 100%; min-width: 0; }
+}

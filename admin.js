@@ -1,14 +1,33 @@
 "use strict";
 (() => {
-  const {$, node, button, option, fail, tallas, estados, validateImage} = App;
+  const {$, node, button, option, fail, tallas, estados, validateImage, compressImage, renderFoto, formatMarca} = App;
   const db = App.client();
   let categorias = [], marcas = [], productos = [];
   let categoriaId = null, marcaId = null, productoId = null;
-  let autorizado = false, ocupado = false;
+  let autorizado = false, ocupado = false, previewUrl = "";
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const nombresGenericos = new Set(["zapatilla", "zapatillas", "zapato", "zapatos", "producto", "productos", "test", "prueba", "modelo"]);
+  const norm = s => String(s || "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
   const aviso = text => { $("aviso").textContent = text; };
+  const errorProducto = text => { $("error-producto").textContent = text; };
+
+  function traducirErrorAuth(err) {
+    const msg = String(err?.message || "");
+    if (/invalid login credentials/i.test(msg)) return "Correo o contraseña incorrectos.";
+    if (/email not confirmed/i.test(msg)) return "Tu correo todavía no está confirmado en Supabase.";
+    if (/rate limit|too many/i.test(msg)) return "Demasiados intentos. Espera un momento antes de volver a intentar.";
+    if (/failed to fetch|network/i.test(msg)) return "No se pudo conectar. Revisa tu conexión a internet.";
+    return msg || "No se pudo iniciar sesión.";
+  }
+  function limpiarPreview() {
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ""; }
+    const box = $("foto-preview");
+    box.replaceChildren();
+    box.hidden = true;
+  }
   function ocultar() {
     limpiarExcel();
+    limpiarPreview();
     autorizado = false;
     $("panel").hidden = true; $("login").hidden = false; $("salir").hidden = true;
     categorias = []; marcas = []; productos = [];
@@ -17,9 +36,9 @@
   async function run(fn) {
     if (ocupado) return;
     $("panel").inert = true;
-    ocupado = true; aviso("");
+    ocupado = true; aviso(""); errorProducto("");
     try { await fn(); }
-    catch (e) { aviso(e instanceof Error ? e.message : (e.message || "No se pudo completar la operación.")); }
+    catch (e) { aviso(e instanceof Error ? e.message : (e?.message || "No se pudo completar la operación.")); }
     finally { $("panel").inert = false; ocupado = false; }
   }
   async function verificar() {
@@ -51,15 +70,16 @@
     renderTaxonomia("categoria", categorias);
     renderTaxonomia("marca", marcas);
     rellenarSelect("p-categoria", categorias);
-    rellenarSelect("p-marca", marcas);
+    rellenarSelect("p-marca", marcas, formatMarca);
+    rellenarSelect("admin-f-marca", marcas, formatMarca, "Todas");
     await cargarVistas();
     pendientes();
   }
-  function rellenarSelect(id, rows) {
+  function rellenarSelect(id, rows, transform = s => s, placeholder = "Selecciona una opción") {
     const select = $(id), previous = select.value;
-    select.replaceChildren(option("", "Selecciona una opción"));
+    select.replaceChildren(option("", placeholder));
     [...rows].sort((a,b) => a.nombre.localeCompare(b.nombre, "es"))
-      .forEach(r => select.append(option(r.id, r.nombre)));
+      .forEach(r => select.append(option(r.id, transform(r.nombre))));
     select.value = rows.some(r => r.id === previous) ? previous : "";
   }
   function resetTax(tipo) {
@@ -83,7 +103,7 @@
         const result = fail(await db.from(tipo + "s").delete().eq("id", r.id).select("id"));
         if (!result.length) throw new Error("No se pudo eliminar el registro.");
         resetTax(tipo); await cargar(); aviso("Registro eliminado.");
-      })));
+      }), "button danger"));
       row.append(node("strong", "", r.nombre), actions); area.append(row);
     }
   }
@@ -93,8 +113,12 @@
       e.preventDefault();
       run(async () => {
         const nombre = $(tipo + "-nombre").value.trim();
-        if (!nombre || nombre.length > 80) throw new Error("Escribe un nombre válido.");
+        if (!nombre || nombre.length > 80) throw new Error("Escribe un nombre válido (1 a 80 caracteres).");
         const id = tipo === "categoria" ? categoriaId : marcaId;
+        const lista = tipo === "categoria" ? categorias : marcas;
+        if (lista.some(r => r.id !== id && norm(r.nombre) === norm(nombre))) {
+          throw new Error("Ya existe un registro con ese nombre.");
+        }
         const query = id ? db.from(tipo + "s").update({nombre}).eq("id", id) :
           db.from(tipo + "s").insert({nombre});
         fail(await query.select("id").single());
@@ -102,11 +126,14 @@
       });
     });
   }
-  estados.forEach(s => $("p-estado").append(option(s, s)));
+  estados.forEach(s => {
+    $("p-estado").append(option(s, s));
+    $("admin-f-estado").append(option(s, s));
+  });
   tallas.forEach((t, i) => {
     const label = node("label"), input = node("input");
     input.type = "checkbox"; input.value = t; input.id = "talla-" + i;
-    label.append(input, node("span", "", t)); $("p-tallas").append(label);
+    label.append(input, node("span", "", t.replace(/^EUR /, ""))); $("p-tallas").append(label);
   });
   const nike = [
     ["Nike Cortez", "Zapatillas para mujer", 469, 234.95],
@@ -129,10 +156,12 @@
     const lista = $("borrador"), prev = lista.value;
     lista.replaceChildren(option("", "Seleccionar modelo…"));
     nike.forEach(([name], i) => {
-      if (!productos.some(p => p.nombre.trim().toLowerCase() === name.toLowerCase())) lista.append(option(i, name));
+      if (!productos.some(p => norm(p.nombre) === norm(name))) lista.append(option(i, name));
     });
     lista.value = prev;
-    lista.disabled = lista.length === 1;
+    const sinPendientes = lista.length === 1;
+    lista.disabled = sinPendientes;
+    $("borrador-wrap").hidden = sinPendientes;
   }
   $("borrador").onchange = e => {
     const value = e.target.value;
@@ -149,78 +178,154 @@
     $("p-estado").value = "Oferta";
     $("p-marca").value = marcas.find(m => m.nombre.trim().toUpperCase() === "NIKE")?.id || "";
     $("p-categoria").value = categorias.find(c => c.nombre.trim().toUpperCase() === "NIKE 1")?.id || "";
-    document.querySelectorAll("#p-tallas input").forEach(c => {
-      c.checked = ["EUR 44", "EUR 45", "EUR 46"].includes(c.value);
-    });
-    $("foto-actual").textContent = desc.includes("infantil") || desc.includes("niños")
-      ? "Modelo juvenil o infantil. Confirma EUR 44–46 antes de publicar." : "Falta la foto principal.";
+    // No preseleccionar tallas para evitar publicar tallas equivocadas.
+    document.querySelectorAll("#p-tallas input").forEach(c => { c.checked = false; });
+    $("foto-actual").textContent = "Marca manualmente las tallas reales y sube la foto principal.";
   };
+  $("p-foto").addEventListener("change", () => {
+    limpiarPreview();
+    const file = $("p-foto").files[0];
+    if (!file) {
+      const old = productos.find(p => p.id === productoId);
+      if (old) mostrarFotoActual(old);
+      return;
+    }
+    previewUrl = URL.createObjectURL(file);
+    const img = node("img", "preview-thumb");
+    img.alt = "Vista previa de la foto seleccionada";
+    img.src = previewUrl;
+    $("foto-preview").append(img, node("span", "muted", file.name + " · " + (file.size / 1024).toFixed(0) + " KB (se optimizará al guardar)"));
+    $("foto-preview").hidden = false;
+  });
+  function mostrarFotoActual(p) {
+    limpiarPreview();
+    if (!p?.imagen_path) return;
+    const box = $("foto-preview");
+    box.append(renderFoto(db, p, "preview-thumb", false), node("span", "muted", "Foto actual"));
+    box.hidden = false;
+  }
   function resetProducto() {
     $("borrador").value = "";
     productoId = null;
     $("form-producto").reset();
+    errorProducto("");
+    limpiarPreview();
     $("titulo-producto").textContent = "Nuevo producto";
     $("foto-actual").textContent = "";
     $("cancelar-producto").hidden = true;
+    $("btn-guardar-producto").textContent = "Guardar producto";
   }
   function editar(p) {
     $("borrador").value = "";
     productoId = p.id;
+    errorProducto("");
     $("titulo-producto").textContent = "Editar producto";
     $("p-nombre").value = p.nombre;
     $("p-categoria").value = p.categoria_id; $("p-marca").value = p.marca_id;
     $("p-precio").value = p.precio; $("p-oferta").value = p.precio_oferta ?? "";
-    $("p-estado").value = p.estado; $("p-descripcion").value = p.descripcion;
+    $("p-estado").value = p.estado; $("p-descripcion").value = p.descripcion || "";
     $("p-foto").value = "";
-    document.querySelectorAll("#p-tallas input").forEach(c => { c.checked = p.tallas.includes(c.value); });
-    $("foto-actual").textContent = "Foto actual conservada si no eliges otra.";
+    document.querySelectorAll("#p-tallas input").forEach(c => { c.checked = Array.isArray(p.tallas) && p.tallas.includes(c.value); });
+    mostrarFotoActual(p);
+    $("foto-actual").textContent = "Se conserva la foto actual si no eliges otra.";
     $("cancelar-producto").hidden = false;
-    $("titulo-producto").scrollIntoView({block: "start"});
+    $("btn-guardar-producto").textContent = "Actualizar producto";
+    $("seccion-producto").scrollIntoView({block: "start", behavior: "smooth"});
     $("p-nombre").focus();
   }
   function renderProductos() {
-    const area = $("lista-productos"); area.replaceChildren();
-    if (!productos.length) area.append(node("p", "muted", "Todavía no hay productos."));
+    const area = $("lista-productos");
+    area.replaceChildren();
     const total = p => visitas?.get(p.id) || 0;
-    const orden = [...productos].sort((a,b) => total(b) - total(a) || a.nombre.localeCompare(b.nombre, "es"));
-    $("resumen-vistas").textContent = visitas ?
-      orden.reduce((s,p) => s + total(p), 0) + " visualizaciones · Orden de mayor a menor" : "No se pudieron consultar las visualizaciones.";
-    for (const p of orden) {
-      const row = node("div", "admin-row"), info = node("div"), actions = node("div", "actions");
-      info.append(node("strong", "", p.nombre), node("p", "muted", App.money(p.precio_oferta ?? p.precio) + " · " + p.estado));
+    const query = norm($("admin-buscar").value);
+    const fMarca = $("admin-f-marca").value;
+    const fEstado = $("admin-f-estado").value;
+    const filtrados = productos.filter(p => {
+      if (query && !norm(p.nombre).includes(query)) return false;
+      if (fMarca && p.marca_id !== fMarca) return false;
+      if (fEstado && p.estado !== fEstado) return false;
+      return true;
+    }).sort((a,b) => total(b) - total(a) || a.nombre.localeCompare(b.nombre, "es"));
+
+    $("resumen-vistas").textContent = visitas
+      ? productos.reduce((s,p) => s + total(p), 0) + " visualizaciones totales · " + productos.length + " modelos"
+      : "No se pudieron consultar las visualizaciones.";
+    $("admin-resultado").textContent = filtrados.length === 1
+      ? "1 producto mostrado"
+      : filtrados.length + " productos mostrados";
+
+    if (!filtrados.length) {
+      area.append(node("p", "muted empty-admin", productos.length ? "Ningún producto coincide con el filtro." : "Todavía no hay productos."));
+      return;
+    }
+    const marcaById = new Map(marcas.map(m => [m.id, formatMarca(m.nombre)]));
+    for (const p of filtrados) {
+      const row = node("div", "admin-row admin-product-row");
+      const thumbWrap = node("div", "admin-thumb-wrap");
+      thumbWrap.append(renderFoto(db, p, "admin-thumb", true));
+
+      const info = node("div", "admin-product-info");
+      info.append(node("strong", "", p.nombre));
+      const precioText = p.precio_oferta != null && Number(p.precio_oferta) < Number(p.precio)
+        ? App.money(p.precio_oferta) + " (antes " + App.money(p.precio) + ")"
+        : App.money(p.precio);
+      info.append(node("p", "muted", (marcaById.get(p.marca_id) || "Sin marca") + " · " + precioText));
+      info.append(node("p", "muted admin-sizes", "Tallas: " + (Array.isArray(p.tallas) && p.tallas.length ? p.tallas.map(t => t.replace(/^EUR /, "")).join(", ") : "Ninguna")));
       if (visitas) info.append(node("span", "view-count", total(p) + (total(p) === 1 ? " visualización" : " visualizaciones")));
-      const quick = estado => run(async () => {
-        if (estado === "Oferta" && p.precio_oferta == null) {
+
+      const actions = node("div", "actions admin-product-actions");
+      const statusSel = node("select", "admin-status-select");
+      statusSel.setAttribute("aria-label", "Estado de " + p.nombre);
+      estados.forEach(st => statusSel.append(option(st, st)));
+      statusSel.value = p.estado;
+      statusSel.addEventListener("change", () => run(async () => {
+        const nuevoEstado = statusSel.value;
+        if (nuevoEstado === "Oferta" && p.precio_oferta == null) {
+          statusSel.value = p.estado;
           editar(p);
           $("p-estado").value = "Oferta";
           $("p-oferta").focus();
-          aviso("Indica el precio de oferta y guarda el producto.");
+          errorProducto("Indica el precio de oferta y pulsa Actualizar producto.");
           return;
         }
-        fail(await db.from("productos").update({estado}).eq("id", p.id).select("id").single());
-        await cargar(); aviso("Estado actualizado.");
-      });
-      actions.append(button("Editar", () => editar(p)),
-        button("Nuevo", () => quick("Nuevo")),
-        button("Oferta", () => quick("Oferta")),
-        button("Consultar", () => quick("Consultar por WhatsApp")),
-        button("Agotado", () => quick("Agotado")),
-        button("Disponible", () => quick("Disponible")),
+        fail(await db.from("productos").update({estado: nuevoEstado}).eq("id", p.id).select("id").single());
+        p.estado = nuevoEstado;
+        renderProductos();
+        aviso("Estado actualizado: " + p.nombre + " → " + nuevoEstado + ".");
+      }));
+
+      actions.append(
+        statusSel,
+        button("Editar", () => editar(p)),
         button("Eliminar", () => run(async () => {
-          if (!confirm("¿Eliminar el producto " + p.nombre + "?")) return;
+          if (!confirm("¿Eliminar el producto «" + p.nombre + "»?")) return;
           const deleted = fail(await db.from("productos").delete().eq("id", p.id).select("id"));
           if (!deleted.length) throw new Error("No se pudo eliminar el producto.");
           await limpiarFoto(p.imagen_path);
           if (productoId === p.id) resetProducto();
-          await cargar(); aviso("Producto eliminado.");
-        })));
-      row.append(info, actions); area.append(row);
+          productos = productos.filter(x => x.id !== p.id);
+          renderProductos();
+          pendientes();
+          aviso("Producto eliminado.");
+        }), "button danger")
+      );
+      row.append(thumbWrap, info, actions);
+      area.append(row);
     }
   }
-  async function subirFoto(file) {
+  ["admin-buscar", "admin-f-marca", "admin-f-estado"].forEach(id => {
+    const evt = id === "admin-buscar" ? "input" : "change";
+    $(id).addEventListener(evt, () => renderProductos());
+  });
+  async function subirFoto(rawFile) {
+    const file = await compressImage(rawFile);
     const {type, ext} = await validateImage(file);
     const path = crypto.randomUUID() + "." + ext;
-    fail(await db.storage.from("productos").upload(path, file, {contentType: type, upsert: false}));
+    fail(await db.storage.from("productos").upload(path, file, {
+      contentType: type,
+      cacheControl: "31536000",
+      upsert: false
+    }));
     return path;
   }
   async function limpiarFoto(path) {
@@ -237,47 +342,93 @@
     run(async () => {
       if (!autorizado) throw new Error("Inicia sesión.");
       const old = productos.find(p => p.id === productoId);
-      const nombre = $("p-nombre").value.trim(), precio = Number($("p-precio").value);
+      const nombre = $("p-nombre").value.trim().replace(/\s+/g, " ");
+      const precio = Number($("p-precio").value);
       const oferta = $("p-oferta").value === "" ? null : Number($("p-oferta").value);
       const sizes = [...document.querySelectorAll("#p-tallas input:checked")].map(c => c.value);
-      const estado = $("p-estado").value;
-      if (!nombre || !sizes.length || !Number.isFinite(precio) || precio <= 0 ||
-          (oferta !== null && (!Number.isFinite(oferta) || oferta <= 0 || oferta >= precio)) ||
-          (estado === "Oferta" && oferta === null)) throw new Error("Revisa nombre, tallas y precios. Una oferta requiere un precio menor.");
-      const file = $("p-foto").files[0];
-      if (productoId && !old) throw new Error("El producto ya no existe. Cancela la edición.");
-      if (!categorias.some(c => c.id === $("p-categoria").value) ||
-          !marcas.some(m => m.id === $("p-marca").value)) throw new Error("Selecciona categoría y marca.");
-      if (!old && !file) throw new Error("Selecciona una foto principal.");
-      let uploaded = null;
-      if (file) uploaded = await subirFoto(file);
-      if (!autorizado) throw new Error("Sesión vencida. Vuelve a iniciar sesión.");
-      const data = {nombre, precio, precio_oferta: oferta, tallas: sizes, estado,
-        categoria_id: $("p-categoria").value, marca_id: $("p-marca").value,
-        descripcion: $("p-descripcion").value.trim(), imagen_path: uploaded || old.imagen_path};
-      try {
-        if (uploaded && old?.foto_indice != null) data.foto_indice = null;
-        const query = productoId ? db.from("productos").update(data).eq("id", productoId) :
-          db.from("productos").insert(data);
-        fail(await query.select("id").single());
-      } catch (error) {
-        if (uploaded) await limpiarFoto(uploaded);
-        throw error;
+      let estado = $("p-estado").value;
+      const failForm = (msg, focusId) => {
+        errorProducto(msg);
+        if (focusId && $(focusId)) $(focusId).focus();
+        throw new Error(msg);
+      };
+      if (!nombre || nombre.length < 3 || nombre.length > 120) failForm("Escribe el nombre del modelo (mínimo 3 caracteres).", "p-nombre");
+      if (nombresGenericos.has(norm(nombre))) failForm("Usa el nombre real del modelo, no un texto genérico como «" + nombre + "».", "p-nombre");
+      if (productos.some(p => p.id !== productoId && norm(p.nombre) === norm(nombre))) {
+        failForm("Ya existe otro producto con ese nombre: «" + nombre + "».", "p-nombre");
       }
-      if (uploaded && old) await limpiarFoto(old.imagen_path);
-      resetProducto(); await cargar(); aviso("Producto guardado.");
+      if (!categorias.some(c => c.id === $("p-categoria").value)) failForm("Selecciona una categoría.", "p-categoria");
+      if (!marcas.some(m => m.id === $("p-marca").value)) failForm("Selecciona una marca.", "p-marca");
+      if (!Number.isFinite(precio) || precio <= 0) failForm("Ingresa un precio válido mayor a 0.", "p-precio");
+      if (oferta !== null && (!Number.isFinite(oferta) || oferta <= 0 || oferta >= precio)) {
+        failForm("El precio de oferta debe ser mayor a 0 y menor que el precio normal.", "p-oferta");
+      }
+      if (estado === "Oferta" && oferta === null) failForm("Para marcar como Oferta debes escribir un precio de oferta.", "p-oferta");
+      if (oferta !== null && estado === "Disponible") {
+        estado = "Oferta";
+        $("p-estado").value = "Oferta";
+      }
+      if (!sizes.length) failForm("Marca al menos una talla europea disponible.");
+      const file = $("p-foto").files[0];
+      if (productoId && !old) failForm("El producto ya no existe. Cancela la edición.");
+      if (!old && !file) failForm("Selecciona la foto principal del producto.", "p-foto");
+
+      const saveBtn = $("btn-guardar-producto");
+      const prevText = saveBtn.textContent;
+      saveBtn.disabled = true;
+      let uploaded = null;
+      try {
+        if (file) {
+          saveBtn.textContent = "Optimizando y subiendo foto…";
+          uploaded = await subirFoto(file);
+        }
+        if (!autorizado) throw new Error("Sesión vencida. Vuelve a iniciar sesión.");
+        saveBtn.textContent = "Guardando…";
+        const data = {
+          nombre, precio, precio_oferta: oferta, tallas: sizes, estado,
+          categoria_id: $("p-categoria").value, marca_id: $("p-marca").value,
+          descripcion: $("p-descripcion").value.trim(), imagen_path: uploaded || old.imagen_path
+        };
+        try {
+          if (uploaded && old?.foto_indice != null) data.foto_indice = null;
+          const query = productoId ? db.from("productos").update(data).eq("id", productoId) :
+            db.from("productos").insert(data);
+          fail(await query.select("id").single());
+        } catch (error) {
+          if (uploaded) await limpiarFoto(uploaded);
+          throw error;
+        }
+        if (uploaded && old) await limpiarFoto(old.imagen_path);
+        resetProducto();
+        await cargar();
+        aviso("Producto guardado correctamente.");
+      } finally {
+        saveBtn.disabled = false;
+        if (productoId === null && saveBtn.textContent !== "Guardar producto") saveBtn.textContent = "Guardar producto";
+        else if (productoId !== null) saveBtn.textContent = prevText;
+      }
     });
   });
   $("form-login").addEventListener("submit", e => {
     e.preventDefault();
     if (!db) { aviso("Configura primero SUPABASE_URL y SUPABASE_ANON_KEY."); return; }
+    const email = $("email").value.trim(), password = $("password").value;
+    if (!email || !password) { aviso("Ingresa tu correo y contraseña."); return; }
     run(async () => {
+      const btn = $("btn-login");
+      btn.disabled = true;
+      btn.textContent = "Entrando…";
       try {
-        fail(await db.auth.signInWithPassword({email: $("email").value.trim(), password: $("password").value}));
+        fail(await db.auth.signInWithPassword({email, password}));
         $("password").value = "";
         await verificar();
       } catch (error) {
-        await db.auth.signOut(); ocultar(); throw error;
+        try { await db.auth.signOut(); } catch {}
+        ocultar();
+        throw new Error(traducirErrorAuth(error));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar al panel";
       }
     });
   });
@@ -289,7 +440,7 @@
     const session = fail(await db.auth.getSession()).session;
     if (session) {
       try { await verificar(); }
-      catch (e) { await db.auth.signOut(); ocultar(); aviso(e.message || "No se pudo verificar la sesión."); }
+      catch (e) { await db.auth.signOut(); ocultar(); aviso(traducirErrorAuth(e)); }
     }
     db.auth.onAuthStateChange(event => { if (event === "SIGNED_OUT") ocultar(); });
   }
@@ -383,5 +534,5 @@
     run, todos, cargar, subirFoto, limpiarFoto, db,
     autorizado: () => autorizado
   });
-  inicio().catch(e => aviso(e.message || "No se pudo verificar la sesión."));
+  inicio().catch(e => aviso(traducirErrorAuth(e)));
 })();

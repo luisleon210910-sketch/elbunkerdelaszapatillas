@@ -27,8 +27,25 @@ const App = (() => {
     o.value = value;
     return o;
   }
-  function money(value) { return "S/ " + Number(value).toFixed(2); }
-  function price(p) { return Number(p.precio_oferta ?? p.precio); }
+  function money(value) {
+    const n = Number(value);
+    return "S/ " + (Number.isFinite(n) ? n.toFixed(2) : "0.00");
+  }
+  function price(p) {
+    const oferta = Number(p.precio_oferta);
+    const base = Number(p.precio);
+    return Number.isFinite(oferta) && oferta > 0 && oferta < base ? oferta : base;
+  }
+  function formatMarca(name) {
+    const clean = String(name || "").trim();
+    if (!clean) return "Sin especificar";
+    const keepUpper = new Set(["RS", "ACG"]);
+    return clean.split(/\s+/).map(word => {
+      if (keepUpper.has(word.toUpperCase())) return word.toUpperCase();
+      if (word.includes("-")) return word.split("-").map(w => w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : "").join("-");
+      return word[0].toUpperCase() + word.slice(1);
+    }).join(" ");
+  }
   function whatsapp(message) {
     if (!/^[1-9][0-9]{7,14}$/.test(TIENDA.whatsapp)) throw new Error("Número inválido");
     return "https://wa.me/" + TIENDA.whatsapp + "?text=" + encodeURIComponent(message);
@@ -55,6 +72,39 @@ const App = (() => {
     if (!imagePattern.test(path || "")) return "";
     return db.storage.from("productos").getPublicUrl(path).data.publicUrl;
   }
+  // Lámina de Nike (3 columnas × 5 filas) usada por los primeros 15 productos cargados.
+  function renderFoto(db, p, cls, lazy = true) {
+    if (Number.isInteger(p.foto_indice) && p.foto_indice >= 0 && p.foto_indice < 15) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("class", cls);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", p.nombre);
+      svg.setAttribute("viewBox", "0 0 158 116");
+      svg.setAttribute("overflow", "hidden");
+      const frame = document.createElementNS(ns, "svg");
+      frame.setAttribute("width", "158");
+      frame.setAttribute("height", "116");
+      frame.setAttribute("overflow", "hidden");
+      const photo = document.createElementNS(ns, "image");
+      photo.setAttribute("href", imageUrl(db, p.imagen_path));
+      photo.setAttribute("width", "554");
+      photo.setAttribute("height", "1221");
+      photo.setAttribute("x", -[23, 198, 372][p.foto_indice % 3]);
+      photo.setAttribute("y", -[62, 302, 542, 783, 1023][Math.floor(p.foto_indice / 3)]);
+      frame.append(photo);
+      svg.append(frame);
+      return svg;
+    }
+    const img = node("img", cls);
+    img.alt = p.nombre;
+    if (lazy) img.loading = "lazy";
+    img.decoding = "async";
+    const url = imageUrl(db, p.imagen_path);
+    if (url) img.src = url;
+    img.addEventListener("error", () => { img.hidden = true; });
+    return img;
+  }
   async function validateImage(file) {
     if (!file || file.size < 12 || file.size > 5 * 1024 * 1024) throw new Error("La imagen debe pesar hasta 5 MB.");
     const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
@@ -71,6 +121,41 @@ const App = (() => {
     if (!valid) throw new Error("La imagen supera las dimensiones permitidas.");
     return {type, ext};
   }
+  // Comprime y redimensiona fotos grandes del celular a WEBP antes de subir.
+  async function compressImage(file, maxSide = 1200, quality = 0.82) {
+    if (!file) throw new Error("Selecciona una imagen.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) && file.size > 5 * 1024 * 1024) {
+      throw new Error("Solo se admiten imágenes JPG, PNG o WEBP.");
+    }
+    if (file.size <= 350 * 1024 && file.type === "image/webp") return file;
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch {
+      return file;
+    }
+    try {
+      const largest = Math.max(bitmap.width, bitmap.height);
+      const scale = largest > maxSide ? maxSide / largest : 1;
+      const width = Math.max(1, Math.round(bitmap.width * scale));
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
+      if (!blob || blob.type !== "image/webp") return file;
+      // Usa la versión comprimida si realmente reduce peso o si el archivo original superaba 5 MB.
+      if (blob.size < file.size || file.size > 5 * 1024 * 1024) {
+        return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", {type: "image/webp"});
+      }
+      return file;
+    } finally {
+      bitmap.close();
+    }
+  }
   function fail(result) {
     if (result.error) throw result.error;
     return result.data;
@@ -81,5 +166,5 @@ const App = (() => {
     if (img.complete && !img.naturalWidth) hide();
   });
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).close()));
-  return {$, node, button, option, money, price, whatsapp, client, imageUrl, validateImage, fail, grupos, tallas, estados, imagePattern};
+  return {$, node, button, option, money, price, formatMarca, whatsapp, client, imageUrl, renderFoto, validateImage, compressImage, fail, grupos, tallas, estados, imagePattern};
 })();

@@ -1,75 +1,59 @@
 "use strict";
 (() => {
-  const {$, node, button, option, money, price, whatsapp, imageUrl, fail} = App;
+  const {$, node, button, option, money, price, formatMarca, whatsapp, renderFoto, fail} = App;
   const db = App.client();
   const cart = new Map();
   let categorias = new Map(), marcas = new Map(), pagina = 0, version = 0, timer;
   const PAGE = 12;
   const disponible = p => !["Agotado", "Consultar por WhatsApp"].includes(p.estado);
-  const nombre = (map, id) => map.get(id) || "Sin especificar";
+  const nombreMarca = id => formatMarca(marcas.get(id));
 
   $("slogan").textContent = TIENDA.slogan;
   $("hero-descripcion").textContent = TIENDA.descripcion;
   $("direccion").textContent = TIENDA.direccion;
   $("horario").textContent = TIENDA.horario;
+  if (TIENDA.pagos && $("medios-pago")) $("medios-pago").textContent = TIENDA.pagos;
+  if (TIENDA.cambios && $("politica-cambios")) $("politica-cambios").textContent = TIENDA.cambios;
   $("tiktok").href = TIENDA.tiktok;
   $("facebook").href = TIENDA.facebook;
   App.tallas.forEach(t => $("f-talla").append(option(t, t)));
   const motion = Boolean(window.AOS && !matchMedia("(prefers-reduced-motion: reduce)").matches);
-  if (motion) {
-    AOS.init({ once: true });
-  }
+  if (motion) AOS.init({ once: true });
   document.querySelectorAll(".mobile-menu a").forEach(a => a.addEventListener("click", () => {
     document.querySelector(".mobile-menu").open = false;
   }));
-  function foto(p, cls) {
-    // La lámina de Nike contiene tres columnas y cinco filas de fotografías.
-    if (Number.isInteger(p.foto_indice) && p.foto_indice >= 0 && p.foto_indice < 15) {
-      const ns = "http://www.w3.org/2000/svg";
-      const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("class", cls);
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", p.nombre);
-      svg.setAttribute("viewBox", "0 0 158 116");
-      svg.setAttribute("overflow", "hidden");
-      const frame = document.createElementNS(ns, "svg");
-      frame.setAttribute("width", "158");
-      frame.setAttribute("height", "116");
-      frame.setAttribute("overflow", "hidden");
-      const photo = document.createElementNS(ns, "image");
-      photo.setAttribute("href", imageUrl(db, p.imagen_path));
-      photo.setAttribute("width", "554");
-      photo.setAttribute("height", "1221");
-      photo.setAttribute("x", -[23, 198, 372][p.foto_indice % 3]);
-      photo.setAttribute("y", -[62, 302, 542, 783, 1023][Math.floor(p.foto_indice / 3)]);
-      frame.append(photo);
-      svg.append(frame);
-      return svg;
-    }
-    const img = node("img", cls);
-    img.alt = p.nombre;
-    img.loading = "lazy";
-    img.decoding = "async";
-    const url = imageUrl(db, p.imagen_path);
-    if (url) img.src = url;
-    img.addEventListener("error", () => { img.hidden = true; });
-    return img;
-  }
   $("wa-flotante").href = whatsapp("Hola, JC. Quisiera ayuda para elegir unas zapatillas.");
+
   const enOferta = p => Number(p.precio_oferta) > 0 && Number(p.precio_oferta) < Number(p.precio);
+  function descuentoPct(p) {
+    if (!enOferta(p)) return 0;
+    return 100 * (1 - price(p) / Number(p.precio));
+  }
   function precios(p) {
     const line = node("div", "price-line");
     if (enOferta(p)) {
-      const pct = 100 * (1 - price(p) / Number(p.precio));
+      const pct = descuentoPct(p);
       line.append(node("del", "", money(p.precio)), node("strong", "", money(price(p))),
         node("span", "discount", pct < .5 ? "Oferta" : "−" + Math.min(99, Math.round(pct)) + "%"));
-    } else line.append(node("strong", "", money(p.precio)));
+    } else {
+      line.append(node("strong", "", money(p.precio)));
+    }
     return line;
   }
   function contacto(p, talla, consulta = false) {
     const size = talla ? ", talla " + talla : "";
     return whatsapp("Hola, JC. Quisiera " + (consulta ? "consultar por " : "pedir ") +
       p.nombre + size + " (" + money(price(p)) + "). ¿Me confirmas disponibilidad?");
+  }
+  function mostrarEstado(id, texto, reintentarFn = null, ocultar = false) {
+    const box = $(id);
+    box.replaceChildren();
+    box.hidden = ocultar;
+    if (ocultar) return;
+    box.append(node("p", "state-text", texto));
+    if (reintentarFn) {
+      box.append(button("Reintentar", reintentarFn, "button secondary retry-btn"));
+    }
   }
   // No se registra el desplazamiento ni se guarda información del visitante.
   const vistas = new Set();
@@ -88,18 +72,19 @@
   }
   function opciones(p, body, preseleccion) {
     const consulta = !disponible(p);
-    const link = node("a", "button full direct-order", consulta ? "Consultar por WhatsApp" : "Pedir por WhatsApp");
+    const link = node("a", "button full direct-order",
+      p.estado === "Agotado" ? "Consultar reposición" : (consulta ? "Consultar por WhatsApp" : "Pedir por WhatsApp"));
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    let talla = p.tallas.includes(preseleccion) ? preseleccion : "";
+    let talla = Array.isArray(p.tallas) && p.tallas.includes(preseleccion) ? preseleccion : "";
     link.href = contacto(p, talla, consulta);
     if (consulta) {
-      body.append(node("p", "status", p.estado === "Agotado" ? "Agotado · Consulta reposición" : "Consulta las tallas"));
+      body.append(node("p", "status", p.estado === "Agotado" ? "Agotado · Consulta reposición" : "Consulta tallas por WhatsApp"));
     } else {
       const sizes = node("div", "sizes");
       sizes.setAttribute("role", "group");
       sizes.setAttribute("aria-label", "Tallas disponibles de " + p.nombre);
-      sizes.append(node("span", "", "Tallas:"));
+      sizes.append(node("span", "sizes-label", "Tallas:"));
       for (const t of p.tallas) {
         const chip = button(t.replace(/^EUR /, ""), () => {
           talla = talla === t ? "" : t;
@@ -115,6 +100,13 @@
     link.addEventListener("click", () => registrarVista(p.id));
     body.append(link);
   }
+  function badgeEstado(p) {
+    if (enOferta(p)) return null; // El badge de descuento ya se muestra en .price-line / posicionado
+    if (p.estado === "Nuevo") return node("span", "card-badge badge-new", "Nuevo");
+    if (p.estado === "Agotado") return node("span", "card-badge badge-out", "Agotado");
+    if (p.estado === "Consultar por WhatsApp") return node("span", "card-badge badge-ask", "Consultar");
+    return null;
+  }
   function tarjeta(p, preseleccion = "") {
     const card = node("article", "product-card");
     if (motion) {
@@ -126,9 +118,11 @@
       detalle(p, size?.getAttribute("aria-label") || "");
     }, "product-image");
     imageButton.setAttribute("aria-label", "Ver " + p.nombre);
-    imageButton.append(foto(p, "product-photo"));
+    imageButton.append(renderFoto(db, p, "product-photo", true));
+    const badge = badgeEstado(p);
+    if (badge) card.append(badge);
     const body = node("div", "product-body");
-    body.append(node("p", "eyebrow", nombre(marcas, p.marca_id)),
+    body.append(node("p", "eyebrow", nombreMarca(p.marca_id)),
       node("h3", "", p.nombre), precios(p));
     opciones(p, body, preseleccion);
     card.append(imageButton, body);
@@ -141,8 +135,9 @@
     const info = node("div", "detail-info");
     const title = node("h2", "", p.nombre);
     title.id = "detalle-titulo";
-    info.append(node("p", "eyebrow", nombre(marcas, p.marca_id)), title,
-      precios(p), node("p", "status", p.estado), node("p", "muted", p.descripcion));
+    info.append(node("p", "eyebrow", nombreMarca(p.marca_id)), title,
+      precios(p), node("p", "status", p.estado));
+    if (p.descripcion) info.append(node("p", "muted", p.descripcion));
     const label = node("label", "", "Talla");
     const select = node("select");
     select.append(option("", "Selecciona talla"));
@@ -164,11 +159,19 @@
       if (!p.tallas.includes(select.value)) { actualizarTalla(); return; }
       if (verificando) return;
       const talla = select.value;
-      verificando = true; actualizarTalla();
+      verificando = true;
+      if (agregar) { agregar.textContent = "Verificando…"; }
+      actualizarTalla();
       try {
         const actual = fail(await db.from("productos").select("id,nombre,tallas,estado,precio,precio_oferta")
           .eq("id", p.id).maybeSingle());
         if (!actual || !disponible(actual) || !actual.tallas.includes(talla)) {
+          if (actual) {
+            p.tallas = actual.tallas || [];
+            p.estado = actual.estado;
+            select.replaceChildren(option("", "Selecciona talla"));
+            App.tallas.forEach(t => select.append(option(t, p.tallas.includes(t) ? t : t + " · Sin stock")));
+          }
           error.textContent = "Ya no hay disponibilidad para esta talla. Elige otra o consulta por WhatsApp.";
           return;
         }
@@ -178,12 +181,15 @@
         else cart.set(key, {producto: {...p, ...actual}, talla, cantidad: 1});
         actualizarCarrito();
         $("detalle").close();
-        $("abrir-carrito").focus();
+        $("carrito").showModal();
       } catch {
         error.textContent = "No se pudo comprobar la disponibilidad. Intenta nuevamente.";
       } finally {
         verificando = false;
-        if (agregar) agregar.disabled = !p.tallas.includes(select.value) && Boolean(select.value);
+        if (agregar) {
+          agregar.textContent = "Agregar a mi pedido";
+          agregar.disabled = !p.tallas.includes(select.value) && Boolean(select.value);
+        }
         if (pedir) pedir.disabled = !p.tallas.includes(select.value) && Boolean(select.value);
       }
     };
@@ -194,13 +200,19 @@
         if (p.tallas.includes(select.value)) window.open(contacto(p, select.value), "_blank", "noopener,noreferrer");
       }, "button direct-order full");
       info.append(label, agregar, pedir, error);
+    } else if (p.estado === "Agotado") {
+      info.append(node("p", "muted", "Este modelo está agotado temporalmente. Escríbenos para consultar próxima reposición."));
+      const a = node("a", "button direct-order full", "Consultar reposición por WhatsApp");
+      a.href = contacto(p, "", true);
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+      info.append(a);
     } else if (p.estado === "Consultar por WhatsApp") {
-      const a = node("a", "button primary full", "Consultar por WhatsApp");
-      a.href = whatsapp("Hola, quisiera consultar por " + p.nombre + ".");
+      const a = node("a", "button direct-order full", "Consultar por WhatsApp");
+      a.href = whatsapp("Hola, JC. Quisiera consultar por " + p.nombre + ".");
       a.target = "_blank"; a.rel = "noopener noreferrer";
       info.append(a);
     }
-    layout.append(foto(p, "detail-photo"), info);
+    layout.append(renderFoto(db, p, "detail-photo", false), info);
     area.append(layout);
     $("detalle").showModal();
     registrarVista(p.id);
@@ -239,8 +251,7 @@
   $("form-pedido").addEventListener("submit", e => {
     e.preventDefault();
     if (!cart.size) { $("error-pedido").textContent = "Agrega al menos un producto."; return; }
-    if (!$("entrega").value) return;
-    // El vendedor confirma el precio y stock final al recibir el mensaje.
+    if (!$("entrega").value) { $("error-pedido").textContent = "Selecciona un tipo de entrega."; $("entrega").focus(); return; }
     const lines = ["Hola, quiero consultar este pedido de JC El Búnker de las Zapatillas."];
     let cents = 0;
     for (const item of cart.values()) {
@@ -252,6 +263,7 @@
       "Quedo atento a la confirmación de precio y stock.");
     window.open(whatsapp(lines.join(String.fromCharCode(10))), "_blank", "noopener,noreferrer");
   });
+
   const rail = $("grupos");
   let grupo = "TODAS";
   const aliases = {
@@ -260,21 +272,39 @@
     "NEW BALANCE Y CONVERSE": ["NEW BALANCE", "CONVERSE"],
     "CATERPILLAR, HI-TEC Y GOODYEAR": ["CATERPILLAR", "HI-TEC", "GOODYEAR"]
   };
+  const labelGrupo = g => ({ "NIKE 1": "NIKE", "ADIDAS 1": "ADIDAS" }[g] || g);
   const behavior = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
   function activar(nombre) {
     grupo = nombre;
-    for (const item of rail.children) item.setAttribute("aria-pressed", String(item.textContent === grupo));
+    for (const item of rail.children) item.setAttribute("aria-pressed", String(item.dataset.grupo === grupo));
   }
-  for (const label of [...App.grupos, "TODAS"]) {
-    const item = button(label, () => {
-      activar(label);
-      $("f-categoria").value = $("f-marca").value = "";
-      rail.scrollTo({left: item.offsetLeft - (rail.clientWidth - item.offsetWidth) / 2, behavior: behavior()});
-      cargar();
-    }, "group-chip");
-    rail.append(item);
+  function renderGrupos(visibles) {
+    rail.replaceChildren();
+    const lista = ["TODAS", ...visibles];
+    for (const key of lista) {
+      const item = button(labelGrupo(key), () => {
+        activar(key);
+        $("f-categoria").value = $("f-marca").value = "";
+        rail.scrollTo({left: item.offsetLeft - (rail.clientWidth - item.offsetWidth) / 2, behavior: behavior()});
+        cargar();
+      }, "group-chip");
+      item.dataset.grupo = key;
+      rail.append(item);
+    }
+    activar(lista.includes(grupo) ? grupo : "TODAS");
+    $("rail-grupos").hidden = visibles.length === 0;
+    flechas();
   }
-  activar(grupo);
+  function grupoCoincide(row, target) {
+    const catName = (categorias.get(row.categoria_id) || "").trim().toUpperCase();
+    if (catName === target) return true;
+    if (App.grupos.includes(catName)) return false;
+    const brandName = (marcas.get(row.marca_id) || "").trim().toUpperCase();
+    const allowed = aliases[target] || [target];
+    if (target === "TERREX" && /terex|terrex/i.test(row.nombre)) return true;
+    if (target === "ADIDAS 1" && /terex|terrex/i.test(row.nombre)) return false;
+    return allowed.includes(brandName);
+  }
   function flechas() {
     $("prev-group").disabled = rail.scrollLeft <= 1;
     $("next-group").disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
@@ -286,7 +316,6 @@
   }
   function filtrarGrupo(q) {
     if (grupo === "TODAS") return q;
-    // Una colección explícita tiene prioridad sobre la marca de productos anteriores.
     const condiciones = [];
     const anteriores = [];
     for (const [id, name] of categorias) {
@@ -306,6 +335,15 @@
     }
     return condiciones.length ? q.or(condiciones.join(",")) : q.is("id", null);
   }
+  function limpiarFiltros() {
+    $("buscar").value = "";
+    $("f-talla").value = "";
+    $("f-marca").value = "";
+    $("f-categoria").value = "";
+    $("f-orden").value = "recientes";
+    activar("TODAS");
+    cargar();
+  }
   async function cargar(reset = true) {
     if (!db) return;
     const current = ++version;
@@ -313,8 +351,7 @@
       pagina = 0;
       $("productos").replaceChildren();
     }
-    $("estado-catalogo").hidden = false;
-    $("estado-catalogo").textContent = "Cargando catálogo…";
+    mostrarEstado("estado-catalogo", "Cargando catálogo…");
     $("ver-mas").hidden = true;
     try {
       let q = filtrarGrupo(db.from("productos").select("*"));
@@ -330,45 +367,63 @@
       if (current !== version) return;
       rows.slice(0, PAGE).forEach(p => $("productos").append(tarjeta(p, $("f-talla").value)));
       pagina++;
-      $("estado-catalogo").hidden = rows.length > 0 || pagina > 1;
-      $("estado-catalogo").textContent = grupo !== "TODAS" || $("buscar").value || $("f-categoria").value ||
-        $("f-marca").value || $("f-talla").value ? "No hay productos para estos filtros." : "Próximamente nuevos productos";
+      const hayFiltros = grupo !== "TODAS" || $("buscar").value || $("f-categoria").value ||
+        $("f-marca").value || $("f-talla").value;
+      if (rows.length === 0 && pagina === 1) {
+        mostrarEstado("estado-catalogo",
+          hayFiltros ? "No hay productos para estos filtros." : "Próximamente nuevos productos.",
+          hayFiltros ? limpiarFiltros : null,
+          false);
+        if (hayFiltros) {
+          const btn = $("estado-catalogo").querySelector("button");
+          if (btn) btn.textContent = "Limpiar filtros";
+        }
+      } else {
+        mostrarEstado("estado-catalogo", "", null, true);
+      }
       $("ver-mas").hidden = rows.length <= PAGE;
-      $("resultado").textContent = $("productos").children.length + " productos mostrados";
+      const total = $("productos").children.length;
+      $("resultado").textContent = total === 1 ? "1 producto mostrado" : total + " productos mostrados";
       if (motion) AOS.refreshHard();
     } catch {
       if (current !== version) return;
-      $("estado-catalogo").hidden = false;
-      $("estado-catalogo").textContent = "No se pudo cargar el catálogo. Intenta nuevamente.";
+      mostrarEstado("estado-catalogo", "No se pudo cargar el catálogo.", () => cargar(reset), false);
     }
   }
   function mostrarSeleccion(productos) {
     const destacados = $("productos-destacados");
     destacados.replaceChildren();
-    $("estado-destacados").hidden = productos.length > 0;
-    $("estado-destacados").textContent = "Próximamente nuevos productos";
+    mostrarEstado("estado-destacados", "Próximamente nuevos productos.", null, productos.length > 0);
     destacados.dataset.total = productos.length;
     productos.forEach(p => destacados.append(tarjeta(p)));
   }
   async function iniciar() {
     if (!db) {
-      $("estado-catalogo").textContent = "Próximamente nuevos productos";
-      $("estado-ofertas").textContent = "Las ofertas aparecerán cuando se conecte el catálogo.";
-      $("estado-destacados").textContent = "Próximamente nuevos productos";
+      mostrarEstado("estado-catalogo", "Próximamente nuevos productos.");
+      mostrarEstado("estado-ofertas", "Las ofertas aparecerán cuando se conecte el catálogo.");
+      mostrarEstado("estado-destacados", "Próximamente nuevos productos.");
       return;
     }
     try {
-      const [cats, brands] = await Promise.all([
+      const [cats, brands, idx] = await Promise.all([
         db.from("categorias").select("id,nombre").order("nombre"),
-        db.from("marcas").select("id,nombre").order("nombre")
+        db.from("marcas").select("id,nombre").order("nombre"),
+        db.from("productos").select("nombre,categoria_id,marca_id").limit(1000)
       ]);
+      categorias.clear(); marcas.clear();
+      $("f-categoria").replaceChildren(option("", "Todas"));
+      $("f-marca").replaceChildren(option("", "Todas"));
       for (const c of fail(cats)) { categorias.set(c.id, c.nombre); $("f-categoria").append(option(c.id, c.nombre)); }
-      for (const m of fail(brands)) { marcas.set(m.id, m.nombre); $("f-marca").append(option(m.id, m.nombre)); }
+      for (const m of fail(brands)) { marcas.set(m.id, m.nombre); $("f-marca").append(option(m.id, formatMarca(m.nombre))); }
+      // Muestra únicamente grupos que tienen al menos 1 producto real.
+      const resumen = idx.data || [];
+      const gruposConStock = App.grupos.filter(g => resumen.some(r => grupoCoincide(r, g)));
+      renderGrupos(gruposConStock);
       await cargar();
       const activos = () => db.from("productos").select("*").in("estado", ["Disponible", "Nuevo", "Oferta"]);
       const [top, promos, minimo] = await Promise.all([
         db.rpc("jc_mas_vistos"),
-        activos().not("precio_oferta", "is", null).order("created_at", {ascending: false}).order("id").limit(7),
+        activos().not("precio_oferta", "is", null).order("created_at", {ascending: false}).order("id").limit(40),
         activos().order("precio_final").limit(1)
       ]);
       const destacados = top.data || [];
@@ -379,15 +434,19 @@
         $("desde").textContent = "Desde " + money(price(minimo.data[0]));
         $("desde").hidden = false;
       }
-      const offers = (promos.data || []).filter(p => enOferta(p) && !destacados.some(d => d.id === p.id)).slice(0, 4);
-      $("estado-ofertas").hidden = offers.length > 0;
-      $("estado-ofertas").textContent = "Próximamente ofertas.";
+      // Prioriza los mayores descuentos que no estén ya en Destacados.
+      const offers = (promos.data || [])
+        .filter(p => enOferta(p) && !destacados.some(d => d.id === p.id))
+        .sort((a, b) => descuentoPct(b) - descuentoPct(a))
+        .slice(0, 4);
+      $("productos-oferta").replaceChildren();
+      mostrarEstado("estado-ofertas", "Próximamente ofertas.", null, offers.length > 0);
       offers.forEach(p => $("productos-oferta").append(tarjeta(p)));
       if (motion) AOS.refreshHard();
     } catch {
-      $("estado-catalogo").textContent = "No se pudo conectar con el catálogo.";
-      $("estado-ofertas").textContent = "No se pudieron cargar las ofertas.";
-      $("estado-destacados").textContent = "No se pudieron cargar los destacados.";
+      mostrarEstado("estado-catalogo", "No se pudo conectar con el catálogo.", iniciar, false);
+      mostrarEstado("estado-ofertas", "No se pudieron cargar las ofertas.", iniciar, false);
+      mostrarEstado("estado-destacados", "No se pudieron cargar los destacados.", iniciar, false);
     }
   }
   $("buscar").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => cargar(), 250); });

@@ -2,20 +2,33 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src https://www.google.com/maps; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://*.supabase.co blob:; connect-src https://*.supabase.co wss://*.supabase.co">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src https://www.google.com/maps; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://kiczzbpjpujxrwervdcs.supabase.co blob:; connect-src https://kiczzbpjpujxrwervdcs.supabase.co wss://kiczzbpjpujxrwervdcs.supabase.co">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Catálogo de zapatillas de JC El Búnker de las Zapatillas en Arequipa. Consulta y coordina tu pedido por WhatsApp.">
-  <title>JC El Búnker de las Zapatillas</title>
+  <meta name="description" content="Zapatillas 100% originales en Arequipa. Envíos a todo el Perú y pago contraentrega en Arequipa. Revisa tallas y pide directo por WhatsApp en JC El Búnker de las Zapatillas.">
+  <link rel="canonical" href="https://luisleon210910-sketch.github.io/elbunkerdelaszapatillas/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="JC El Búnker de las Zapatillas">
+  <meta property="og:title" content="JC El Búnker de las Zapatillas · Arequipa">
+  <meta property="og:description" content="Zapatillas originales con envíos a todo Perú y pago contraentrega en Arequipa. Elige tu talla y pide directo por WhatsApp.">
+  <meta property="og:url" content="https://luisleon210910-sketch.github.io/elbunkerdelaszapatillas/">
+  <meta property="og:image" content="https://luisleon210910-sketch.github.io/elbunkerdelaszapatillas/assets/terrex-portada.png">
+  <meta property="og:image:alt" content="JC El Búnker de las Zapatillas en Arequipa">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JC El Búnker de las Zapatillas · Arequipa">
+  <meta name="twitter:description" content="Zapatillas originales en Arequipa. Envíos a todo Perú y pago contraentrega. Pide por WhatsApp.">
+  <meta name="twitter:image" content="https://luisleon210910-sketch.github.io/elbunkerdelaszapatillas/assets/terrex-portada.png">
+  <title>JC El Búnker de las Zapatillas · Tienda en Arequipa</title>
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
-  <link rel="stylesheet" href="./style.css?v=20261225-8">
+  <link rel="stylesheet" href="./style.css?v=20261228-1">
   <script src="./vendor/supabase.js" defer></script>
-  <script src="./config.js?v=20261225-5" defer></script>
-  <script src="./shared.js?v=20261225-4" defer></script>
+  <script src="./config.js?v=20261228-1" defer></script>
+  <script src="./shared.js?v=20261228-1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ" crossorigin="anonymous" defer></script>
-  <script src="./script.js?v=20261225-8" defer></script>
+  <script src="./script.js?v=20261228-1" defer></script>
 </head>
 <body class="shop-page">
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -63,7 +76,7 @@
     </section>
     <section data-aos="jc-rise" data-aos-offset="24" id="destacados" hidden class="wrap section featured-section" aria-labelledby="destacados-titulo">
       <div class="section-heading centered-heading"><div><p class="eyebrow">Destacados</p><h2 id="destacados-titulo">Los más vistos</h2></div></div>
-      <p id="estado-destacados" class="muted centered-heading" role="status">Cargando destacados…</p>
+      <div id="estado-destacados" class="state-box centered-heading" role="status">Cargando destacados…</div>
       <div id="productos-destacados" class="product-grid featured-grid"></div>
     </section>
     <section data-aos="jc-rise" data-aos-offset="24" id="catalogo" class="wrap section">
@@ -75,18 +88,18 @@
         <label>Categoría<select id="f-categoria"><option value="">Todas</option></select></label>
         <label>Precio<select id="f-orden"><option value="recientes">Más recientes</option><option value="asc">Menor a mayor</option><option value="desc">Mayor a menor</option></select></label>
       </div>
-      <div class="rail">
+      <div class="rail" id="rail-grupos">
         <button type="button" aria-label="Grupos anteriores" id="prev-group">‹</button>
         <div id="grupos" role="group" aria-label="Marcas y colecciones"></div>
         <button type="button" aria-label="Grupos siguientes" id="next-group">›</button>
       </div>
-      <p id="estado-catalogo" class="empty" role="status">Cargando catálogo…</p>
+      <div id="estado-catalogo" class="empty" role="status">Cargando catálogo…</div>
       <div id="productos" class="product-grid"></div>
       <div class="center"><button class="button secondary" id="ver-mas" type="button" hidden>Ver más</button></div>
     </section>
     <section data-aos="jc-rise" data-aos-offset="24" id="ofertas" class="wrap section offers">
       <div class="section-heading"><div><p class="eyebrow">Precios especiales</p><h2>Ofertas</h2></div></div>
-      <p id="estado-ofertas" class="muted" role="status">Cargando ofertas…</p>
+      <div id="estado-ofertas" class="state-box" role="status">Cargando ofertas…</div>
       <div id="productos-oferta" class="product-grid"></div>
     </section>
     <section class="wrap section purchase" id="comprar" aria-labelledby="como-titulo" data-aos="jc-rise" data-aos-offset="24">
@@ -96,23 +109,27 @@
         <li><h3>Escríbenos por WhatsApp</h3><p>Pulsa «Pedir por WhatsApp» y envía el mensaje. Confirmamos la disponibilidad y el precio.</p></li>
         <li><h3>Recibe tu pedido</h3><p>Coordinamos el pago y el envío a tu ciudad. En Arequipa puedes pagar al recibir.</p></li>
       </ol>
+      <div class="trust-strip">
+        <p><strong>Medios de pago:</strong> <span id="medios-pago">Yape, Plin, transferencia o efectivo contraentrega en Arequipa</span></p>
+        <p><strong>Cambios y tallas:</strong> <span id="politica-cambios">Cambios por talla sujetos a disponibilidad. Escríbenos antes de pedir para confirmar tu horma.</span></p>
+      </div>
     </section>
     <section class="wrap section reviews" aria-labelledby="titulo-opiniones" data-aos="jc-rise" data-aos-offset="24">
       <h2 id="titulo-opiniones">Lo que dicen nuestros clientes</h2>
       <div class="review-grid">
         <figure>
           <span role="img" aria-label="5 de 5 estrellas">★★★★★</span>
-          <blockquote>Variedad de zapatillas a precios bajísimos</blockquote>
+          <blockquote>Variedad de zapatillas a precios bajísimos.</blockquote>
           <figcaption><b aria-hidden="true">VR</b>Valentino Rios Zavaleta</figcaption>
         </figure>
         <figure>
           <span role="img" aria-label="5 de 5 estrellas">★★★★★</span>
-          <blockquote>Buenos preciós</blockquote>
+          <blockquote>Buenos precios.</blockquote>
           <figcaption><b aria-hidden="true">KO</b>Kevin Ollachica</figcaption>
         </figure>
         <figure>
           <span role="img" aria-label="5 de 5 estrellas">★★★★★</span>
-          <blockquote>Esta lleno por fiestas pero hay variedad de calzados y a precios adecuados lo recomiendo</blockquote>
+          <blockquote>Está lleno por fiestas, pero hay variedad de calzados y a precios adecuados. Lo recomiendo.</blockquote>
           <figcaption><b aria-hidden="true">JH</b>Jose Miguel Huaman Cruz</figcaption>
         </figure>
       </div>
@@ -138,14 +155,14 @@
           <p id="horario"></p>
           <p class="footer-note">La venta y el pago se coordinan por WhatsApp. Confirma el precio y la disponibilidad con el vendedor.</p>
         </div>
-        <iframe class="store-map" title="Mapa de El Búnker de las Zapatillas en Quinta Romaña, Arequipa"
-          src="https://www.google.com/maps?q=El+Bunker+de+las+Zapatillas%2C+Quinta+Roma%C3%B1a+315%2C+Arequipa%2C+Per%C3%BA&amp;z=17&amp;hl=es&amp;output=embed"
+        <iframe class="store-map" title="Mapa de Quinta Romaña 315, Arequipa"
+          src="https://www.google.com/maps?q=Quinta+Roma%C3%B1a+315%2C+Arequipa+04001%2C+Per%C3%BA&amp;z=17&amp;hl=es&amp;output=embed"
           loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </section>
-      <a class="admin-link" href="./admin.html">Administración</a>
+      <a class="admin-link" href="./admin.html" rel="nofollow">Administración</a>
     </div>
   </footer>
-  <a id="wa-flotante" href="https://wa.me/51922199069" target="_blank" rel="noopener noreferrer" aria-label="Chatea con JC por WhatsApp">
+  <a id="wa-flotante" href="https://wa.me/51922199069" target="_blank" rel="noopener noreferrer" aria-label="Chatea con JC por WhatsApp" title="Chatea con JC por WhatsApp">
     <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
       <path fill-rule="evenodd" d="M12 1a11 11 0 1 1-5.4 20.6L1 23l1.5-5.5A11 11 0 0 1 12 1Zm0 2a9 9 0 0 0-7.4 14.1l-.8 3.1 3.1-.8A9 9 0 1 0 12 3Z"/>
       <path d="M8 6.8c-.6 0-1.7 1.2-1.7 2.7 0 2.2 3.6 7.2 8.5 8 1.5.2 3.2-.9 3.2-2.6 0-.4-2.8-1.8-3.1-1.8-.4 0-1.1 1.5-1.6 1.5-.6 0-3.3-1.9-3.8-3.3-.1-.4 1-1.1 1-1.6L9.3 7c-.2-.3-.9-.2-1.3-.2Z"/>
@@ -164,6 +181,7 @@
       <form id="form-pedido">
         <label>Tipo de entrega<select id="entrega" required><option value="">Selecciona una opción</option><option>Delivery en Arequipa</option><option>Recojo en tienda</option><option>Envío a provincia</option></select></label>
         <button class="button primary full" type="submit">Enviar pedido por WhatsApp</button>
+        <button class="button secondary full" type="button" data-close="carrito">Seguir viendo zapatillas</button>
       </form>
       <p id="error-pedido" class="error" role="alert"></p>
     </div>

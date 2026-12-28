@@ -2,18 +2,19 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://*.supabase.co blob:; connect-src https://*.supabase.co wss://*.supabase.co">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://kiczzbpjpujxrwervdcs.supabase.co blob:; connect-src https://kiczzbpjpujxrwervdcs.supabase.co wss://kiczzbpjpujxrwervdcs.supabase.co">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
   <title>Administración · JC El Búnker</title>
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="./style.css?v=20261225-9">
+  <link rel="stylesheet" href="./style.css?v=20261228-1">
   <script src="./vendor/supabase.js" defer></script>
-  <script src="./config.js?v=20261224-1" defer></script>
-  <script src="./shared.js?v=20261225-4" defer></script>
-  <script src="./excel-import.js?v=1" defer></script>
-  <script src="./admin.js?v=20261225-9" defer></script>
+  <script src="./config.js?v=20261228-1" defer></script>
+  <script src="./shared.js?v=20261228-1" defer></script>
+  <script src="./excel-import.js?v=20261228-1" defer></script>
+  <script src="./admin.js?v=20261228-1" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="header-inner wrap">
@@ -25,13 +26,53 @@
     <p id="aviso" class="notice" role="status" aria-live="polite"></p>
     <section id="login" class="panel login-panel">
       <h2>Iniciar sesión</h2>
-      <form id="form-login" class="stack">
+      <form id="form-login" class="stack" novalidate>
         <label>Correo electrónico<input id="email" type="email" autocomplete="username" required></label>
         <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
-        <button class="button primary" type="submit">Entrar al panel</button>
+        <button id="btn-login" class="button primary" type="submit">Entrar al panel</button>
       </form>
     </section>
     <div id="panel" hidden>
+      <section class="panel" id="seccion-producto">
+        <h2 id="titulo-producto">Nuevo producto</h2>
+        <div id="borrador-wrap" class="draft-wrap">
+          <label>Modelos Nike pendientes de foto
+            <select id="borrador"></select>
+          </label>
+          <p class="muted">Elige un modelo para rellenar la ficha. Marca manualmente las tallas reales y añade la foto antes de guardar.</p>
+        </div>
+        <form id="form-producto" class="stack" novalidate>
+          <div class="form-grid">
+            <label>Nombre<input id="p-nombre" maxlength="120" placeholder="Ej.: Nike Air Force 1 '07" required></label>
+            <label>Categoría<select id="p-categoria" required></select></label>
+            <label>Marca<select id="p-marca" required></select></label>
+            <label>Precio en S/<input id="p-precio" type="number" min="0.01" max="9999999999" step="0.01" inputmode="decimal" placeholder="Ej.: 349.00" required></label>
+            <label>Precio de oferta en S/ (opcional)<input id="p-oferta" type="number" min="0.01" max="9999999999" step="0.01" inputmode="decimal" placeholder="Menor al precio normal"></label>
+            <label>Estado<select id="p-estado" required></select></label>
+          </div>
+          <fieldset><legend>Tallas europeas disponibles</legend><div id="p-tallas" class="size-options"></div></fieldset>
+          <label>Descripción breve<textarea id="p-descripcion" maxlength="1000" rows="3" placeholder="Ej.: Zapatillas urbanas para hombre, color blanco."></textarea></label>
+          <label>Foto principal (se optimiza automáticamente a WEBP)<input id="p-foto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <div id="foto-preview" class="photo-preview" hidden></div>
+          <p id="foto-actual" class="muted"></p>
+          <p id="error-producto" class="error" role="alert"></p>
+          <div class="actions"><button id="btn-guardar-producto" class="button primary" type="submit">Guardar producto</button><button id="cancelar-producto" class="button secondary" type="button" hidden>Cancelar edición</button></div>
+        </form>
+      </section>
+      <section class="panel" id="seccion-productos">
+        <div class="admin-section-head">
+          <h2>Productos</h2>
+          <button type="button" class="button secondary" id="refrescar-vistas">Actualizar vistas</button>
+        </div>
+        <p id="resumen-vistas" role="status" class="muted"></p>
+        <div class="admin-filters" aria-label="Buscar y filtrar productos">
+          <label class="search-field">Buscar producto<input id="admin-buscar" type="search" placeholder="Nombre del modelo"></label>
+          <label>Marca<select id="admin-f-marca"><option value="">Todas</option></select></label>
+          <label>Estado<select id="admin-f-estado"><option value="">Todos</option></select></label>
+        </div>
+        <p class="muted" id="admin-resultado" aria-live="polite"></p>
+        <div id="lista-productos" class="admin-list"></div>
+      </section>
       <details class="panel excel-panel" id="excel-panel">
         <summary>Importar zapatillas desde Excel</summary>
         <p>Descarga la plantilla y completa la hoja Productos con un modelo por fila. Usa los nombres de marcas y categorías del panel.</p>
@@ -50,49 +91,27 @@
         <ol id="excel-preview"></ol>
         <button type="button" id="excel-save" class="button primary" hidden>Confirmar importación</button>
       </details>
-      <section class="admin-columns">
-        <div class="panel">
-          <h2>Categorías</h2>
-          <form id="form-categoria" class="inline-form"><label>Nombre<input id="categoria-nombre" maxlength="80" required></label><button class="button primary" type="submit">Guardar</button><button id="cancelar-categoria" class="button secondary" type="button" hidden>Cancelar</button></form>
-          <div id="lista-categorias" class="admin-list"></div>
-        </div>
-        <div class="panel">
-          <h2>Marcas</h2>
-          <form id="form-marca" class="inline-form"><label>Nombre<input id="marca-nombre" maxlength="80" required></label><button class="button primary" type="submit">Guardar</button><button id="cancelar-marca" class="button secondary" type="button" hidden>Cancelar</button></form>
-          <div id="lista-marcas" class="admin-list"></div>
-        </div>
-      </section>
-      <section class="panel">
-        <h2 id="titulo-producto">Nuevo producto</h2>
-        <label>Modelos Nike pendientes de foto
-          <select id="borrador"></select>
-        </label>
-        <p class="muted">Elige un modelo para rellenar la ficha. Revisa las tallas y añade la foto antes de guardar.</p>
-        <form id="form-producto" class="stack">
-          <div class="form-grid">
-            <label>Nombre<input id="p-nombre" maxlength="120" required></label>
-            <label>Categoría<select id="p-categoria" required></select></label>
-            <label>Marca<select id="p-marca" required></select></label>
-            <label>Precio en S/<input id="p-precio" type="number" min="0.01" max="9999999999" step="0.01" required></label>
-            <label>Precio de oferta en S/ (opcional)<input id="p-oferta" type="number" min="0.01" max="9999999999" step="0.01"></label>
-            <label>Estado<select id="p-estado" required></select></label>
+      <details class="panel admin-collapse">
+        <summary>Categorías y marcas</summary>
+        <section class="admin-columns admin-tax-grid">
+          <div>
+            <h3>Categorías</h3>
+            <form id="form-categoria" class="inline-form" novalidate><label>Nombre<input id="categoria-nombre" maxlength="80" required></label><button class="button primary" type="submit">Guardar</button><button id="cancelar-categoria" class="button secondary" type="button" hidden>Cancelar</button></form>
+            <div id="lista-categorias" class="admin-list"></div>
           </div>
-          <fieldset><legend>Tallas europeas disponibles</legend><div id="p-tallas" class="size-options"></div></fieldset>
-          <label>Descripción breve<textarea id="p-descripcion" maxlength="1000" rows="3"></textarea></label>
-          <label>Foto principal, JPG, PNG o WEBP hasta 5 MB<input id="p-foto" type="file" accept="image/jpeg,image/png,image/webp"></label>
-          <p id="foto-actual" class="muted"></p>
-          <div class="actions"><button class="button primary" type="submit">Guardar producto</button><button id="cancelar-producto" class="button secondary" type="button" hidden>Cancelar edición</button></div>
-        </form>
-      </section>
-      <section class="panel"><h2>Productos</h2>
-        <p id="resumen-vistas" role="status" class="muted"></p>
-        <p class="muted">Una visualización por modelo y sesión de pestaña al abrir la ficha o pedir desde la tarjeta.</p>
-        <button type="button" class="button secondary" id="refrescar-vistas">Actualizar visualizaciones</button>
-        <div id="lista-productos" class="admin-list"></div></section>
-      <section class="panel"><h2>Respaldo</h2><p class="muted">El respaldo incluye categorías, marcas, productos y fotografías.</p>
+          <div>
+            <h3>Marcas</h3>
+            <form id="form-marca" class="inline-form" novalidate><label>Nombre<input id="marca-nombre" maxlength="80" required></label><button class="button primary" type="submit">Guardar</button><button id="cancelar-marca" class="button secondary" type="button" hidden>Cancelar</button></form>
+            <div id="lista-marcas" class="admin-list"></div>
+          </div>
+        </section>
+      </details>
+      <details class="panel admin-collapse">
+        <summary>Respaldo JSON</summary>
+        <p class="muted">El respaldo incluye categorías, marcas, productos y fotografías.</p>
         <div class="actions"><button id="exportar" type="button" class="button secondary">Exportar JSON</button>
           <label class="file-button">Importar JSON<input id="importar" type="file" accept=".json,application/json"></label></div>
-      </section>
+      </details>
     </div>
   </main>
 </body>
