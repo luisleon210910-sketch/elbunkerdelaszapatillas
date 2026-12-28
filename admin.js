@@ -36,13 +36,22 @@
       if (page.length < 1000) return rows;
     }
   }
+  let visitas = new Map();
+  async function cargarVistas() {
+    try {
+      const rows = await todos("jc_vistas");
+      visitas = new Map(rows.map(r => [r.id, Number(r.total)]));
+    } catch { visitas = null; }
+    renderProductos();
+  }
+  $("refrescar-vistas").onclick = () => run(cargarVistas);
   async function cargar() {
     [categorias, marcas, productos] = await Promise.all([todos("categorias"), todos("marcas"), todos("productos")]);
     renderTaxonomia("categoria", categorias);
     renderTaxonomia("marca", marcas);
     rellenarSelect("p-categoria", categorias);
     rellenarSelect("p-marca", marcas);
-    renderProductos();
+    await cargarVistas();
     pendientes();
   }
   function rellenarSelect(id, rows) {
@@ -171,9 +180,14 @@
   function renderProductos() {
     const area = $("lista-productos"); area.replaceChildren();
     if (!productos.length) area.append(node("p", "muted", "Todavía no hay productos."));
-    for (const p of productos) {
+    const total = p => visitas?.get(p.id) || 0;
+    const orden = [...productos].sort((a,b) => total(b) - total(a) || a.nombre.localeCompare(b.nombre, "es"));
+    $("resumen-vistas").textContent = visitas ?
+      orden.reduce((s,p) => s + total(p), 0) + " visualizaciones · Orden de mayor a menor" : "No se pudieron consultar las visualizaciones.";
+    for (const p of orden) {
       const row = node("div", "admin-row"), info = node("div"), actions = node("div", "actions");
       info.append(node("strong", "", p.nombre), node("p", "muted", App.money(p.precio_oferta ?? p.precio) + " · " + p.estado));
+      if (visitas) info.append(node("span", "view-count", total(p) + (total(p) === 1 ? " visualización" : " visualizaciones")));
       const quick = estado => run(async () => {
         if (estado === "Oferta" && p.precio_oferta == null) {
           editar(p);

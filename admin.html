@@ -8,11 +8,11 @@
   <title>Administración · JC El Búnker</title>
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="./style.css?v=20261225-4">
+  <link rel="stylesheet" href="./style.css?v=20261225-8">
   <script src="./vendor/supabase.js" defer></script>
   <script src="./config.js?v=20261224-1" defer></script>
   <script src="./shared.js?v=20261225-4" defer></script>
-  <script src="./admin.js?v=20261225-4" defer></script>
+  <script src="./admin.js?v=20261225-8" defer></script>
 </head>
 <body>
   <header class="site-header"><div class="header-inner wrap">
@@ -65,7 +65,11 @@
           <div class="actions"><button class="button primary" type="submit">Guardar producto</button><button id="cancelar-producto" class="button secondary" type="button" hidden>Cancelar edición</button></div>
         </form>
       </section>
-      <section class="panel"><h2>Productos</h2><div id="lista-productos" class="admin-list"></div></section>
+      <section class="panel"><h2>Productos</h2>
+        <p id="resumen-vistas" role="status" class="muted"></p>
+        <p class="muted">Una visualización por modelo y sesión de pestaña al abrir la ficha o pedir desde la tarjeta.</p>
+        <button type="button" class="button secondary" id="refrescar-vistas">Actualizar visualizaciones</button>
+        <div id="lista-productos" class="admin-list"></div></section>
       <section class="panel"><h2>Respaldo</h2><p class="muted">El respaldo incluye categorías, marcas, productos y fotografías.</p>
         <div class="actions"><button id="exportar" type="button" class="button secondary">Exportar JSON</button>
           <label class="file-button">Importar JSON<input id="importar" type="file" accept=".json,application/json"></label></div>

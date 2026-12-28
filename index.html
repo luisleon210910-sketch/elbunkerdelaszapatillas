@@ -10,12 +10,12 @@
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
-  <link rel="stylesheet" href="./style.css?v=20261225-6">
+  <link rel="stylesheet" href="./style.css?v=20261225-8">
   <script src="./vendor/supabase.js" defer></script>
   <script src="./config.js?v=20261225-5" defer></script>
   <script src="./shared.js?v=20261225-4" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ" crossorigin="anonymous" defer></script>
-  <script src="./script.js?v=20261225-4" defer></script>
+  <script src="./script.js?v=20261225-8" defer></script>
 </head>
 <body class="shop-page">
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -26,11 +26,11 @@
         <span class="brand-name"><strong>JC</strong> El Búnker<span>de las Zapatillas</span></span>
       </a>
       <nav class="desktop-nav" aria-label="Navegación principal">
-        <a href="./index.html">Inicio</a><a href="#destacados">Destacados</a><a href="#catalogo">Catálogo</a><a href="#ofertas">Ofertas</a><a href="#contacto">Contacto</a>
+        <a href="./index.html">Inicio</a><a href="#destacados" hidden>Destacados</a><a href="#catalogo">Catálogo</a><a href="#ofertas">Ofertas</a><a href="#comprar">Cómo comprar</a><a href="#contacto">Contacto</a>
       </nav>
       <div class="header-actions">
         <details class="mobile-menu"><summary>Menú</summary>
-          <nav aria-label="Navegación móvil"><a href="./index.html">Inicio</a><a href="#destacados">Destacados</a><a href="#catalogo">Catálogo</a><a href="#ofertas">Ofertas</a><a href="#contacto">Contacto</a></nav>
+          <nav aria-label="Navegación móvil"><a href="./index.html">Inicio</a><a href="#destacados" hidden>Destacados</a><a href="#catalogo">Catálogo</a><a href="#ofertas">Ofertas</a><a href="#comprar">Cómo comprar</a><a href="#contacto">Contacto</a></nav>
         </details>
         <button class="bag-button" id="abrir-carrito" aria-label="Abrir pedido" aria-describedby="contador" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></svg>
@@ -48,31 +48,37 @@
           <p id="hero-descripcion">Explora el catálogo y coordina tu pedido directamente por WhatsApp.</p>
           <div class="hero-actions">
             <a id="hero-catalogo" class="button primary" href="#catalogo">Explorar catálogo <span aria-hidden="true">↗</span></a>
+            <span id="desde" hidden></span>
           </div>
+          <ul class="benefits">
+            <li>Envíos a todo Perú</li>
+            <li>Pago contraentrega en Arequipa</li>
+            <li>100% originales</li>
+          </ul>
         </div>
         <div class="hero-art hero-terrex">
           <img src="./assets/terrex-portada.png" alt="Zapatilla de senderismo Terrex gris" width="378" height="180" fetchpriority="high">
         </div>
       </div>
     </section>
-    <section data-aos="jc-rise" data-aos-offset="24" id="destacados" class="wrap section featured-section" aria-labelledby="destacados-titulo">
-      <div class="section-heading centered-heading"><div><p class="eyebrow">Selección JC</p><h2 id="destacados-titulo">Destacados</h2></div></div>
+    <section data-aos="jc-rise" data-aos-offset="24" id="destacados" hidden class="wrap section featured-section" aria-labelledby="destacados-titulo">
+      <div class="section-heading centered-heading"><div><p class="eyebrow">Destacados</p><h2 id="destacados-titulo">Los más vistos</h2></div></div>
       <p id="estado-destacados" class="muted centered-heading" role="status">Cargando destacados…</p>
       <div id="productos-destacados" class="product-grid featured-grid"></div>
     </section>
     <section data-aos="jc-rise" data-aos-offset="24" id="catalogo" class="wrap section">
       <div class="section-heading"><div><p class="eyebrow">Colección</p><h2>Catálogo</h2></div><p class="muted" id="resultado" aria-live="polite"></p></div>
+      <div class="filters" aria-label="Filtros del catálogo">
+        <label class="search-field">Buscar<input id="buscar" type="search" placeholder="Nombre del producto" maxlength="100"></label>
+        <label>Talla europea<select id="f-talla"><option value="">Todas</option></select></label>
+        <label>Marca<select id="f-marca"><option value="">Todas</option></select></label>
+        <label>Categoría<select id="f-categoria"><option value="">Todas</option></select></label>
+        <label>Precio<select id="f-orden"><option value="recientes">Más recientes</option><option value="asc">Menor a mayor</option><option value="desc">Mayor a menor</option></select></label>
+      </div>
       <div class="rail">
         <button type="button" aria-label="Grupos anteriores" id="prev-group">‹</button>
         <div id="grupos" role="group" aria-label="Marcas y colecciones"></div>
         <button type="button" aria-label="Grupos siguientes" id="next-group">›</button>
-      </div>
-      <div class="filters" aria-label="Filtros del catálogo">
-        <label class="search-field">Buscar<input id="buscar" type="search" placeholder="Nombre del producto" maxlength="100"></label>
-        <label>Categoría<select id="f-categoria"><option value="">Todas</option></select></label>
-        <label>Marca<select id="f-marca"><option value="">Todas</option></select></label>
-        <label>Talla europea<select id="f-talla"><option value="">Todas</option></select></label>
-        <label>Precio<select id="f-orden"><option value="recientes">Más recientes</option><option value="asc">Menor a mayor</option><option value="desc">Mayor a menor</option></select></label>
       </div>
       <p id="estado-catalogo" class="empty" role="status">Cargando catálogo…</p>
       <div id="productos" class="product-grid"></div>
@@ -83,23 +89,31 @@
       <p id="estado-ofertas" class="muted" role="status">Cargando ofertas…</p>
       <div id="productos-oferta" class="product-grid"></div>
     </section>
+    <section class="wrap section purchase" id="comprar" aria-labelledby="como-titulo" data-aos="jc-rise" data-aos-offset="24">
+      <h2 id="como-titulo">Cómo comprar</h2>
+      <ol>
+        <li><h3>Elige tu par</h3><p>Filtra por talla y selecciona tu número en la tarjeta del modelo que te gusta.</p></li>
+        <li><h3>Escríbenos por WhatsApp</h3><p>Pulsa «Pedir por WhatsApp» y envía el mensaje. Confirmamos la disponibilidad y el precio.</p></li>
+        <li><h3>Recibe tu pedido</h3><p>Coordinamos el pago y el envío a tu ciudad. En Arequipa puedes pagar al recibir.</p></li>
+      </ol>
+    </section>
     <section class="wrap section reviews" aria-labelledby="titulo-opiniones" data-aos="jc-rise" data-aos-offset="24">
       <h2 id="titulo-opiniones">Lo que dicen nuestros clientes</h2>
       <div class="review-grid">
         <figure>
           <span role="img" aria-label="5 de 5 estrellas">★★★★★</span>
           <blockquote>Variedad de zapatillas a precios bajísimos</blockquote>
-          <figcaption>Valentino Rios Zavaleta</figcaption>
+          <figcaption><b aria-hidden="true">VR</b>Valentino Rios Zavaleta</figcaption>
         </figure>
         <figure>
           <span role="img" aria-label="5 de 5 estrellas">★★★★★</span>
           <blockquote>Buenos preciós</blockquote>
-          <figcaption>Kevin Ollachica</figcaption>
+          <figcaption><b aria-hidden="true">KO</b>Kevin Ollachica</figcaption>
         </figure>
         <figure>
           <span role="img" aria-label="5 de 5 estrellas">★★★★★</span>
           <blockquote>Esta lleno por fiestas pero hay variedad de calzados y a precios adecuados lo recomiendo</blockquote>
-          <figcaption>Jose Miguel Huaman Cruz</figcaption>
+          <figcaption><b aria-hidden="true">JH</b>Jose Miguel Huaman Cruz</figcaption>
         </figure>
       </div>
     </section>
@@ -131,6 +145,12 @@
       <a class="admin-link" href="./admin.html">Administración</a>
     </div>
   </footer>
+  <a id="wa-flotante" href="https://wa.me/51922199069" target="_blank" rel="noopener noreferrer" aria-label="Chatea con JC por WhatsApp">
+    <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M12 1a11 11 0 1 1-5.4 20.6L1 23l1.5-5.5A11 11 0 0 1 12 1Zm0 2a9 9 0 0 0-7.4 14.1l-.8 3.1 3.1-.8A9 9 0 1 0 12 3Z"/>
+      <path d="M8 6.8c-.6 0-1.7 1.2-1.7 2.7 0 2.2 3.6 7.2 8.5 8 1.5.2 3.2-.9 3.2-2.6 0-.4-2.8-1.8-3.1-1.8-.4 0-1.1 1.5-1.6 1.5-.6 0-3.3-1.9-3.8-3.3-.1-.4 1-1.1 1-1.6L9.3 7c-.2-.3-.9-.2-1.3-.2Z"/>
+    </svg>
+  </a>
   <dialog id="detalle" class="detail-dialog" aria-labelledby="detalle-titulo">
     <button type="button" class="close" data-close="detalle" aria-label="Cerrar producto">×</button>
     <div id="detalle-contenido"></div>
